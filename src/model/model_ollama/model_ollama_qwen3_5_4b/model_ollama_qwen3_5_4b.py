@@ -1,6 +1,7 @@
 from langchain_ollama.chat_models import ChatOllama
 
 from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.model.model_ollama.model_ollama_qwen3_5_4b.model_ollama_qwen3_5_4b_config import ModelOllamaQwen3_5_4BConfig
 
 
@@ -16,7 +17,7 @@ class ModelOllamaQwen3_5_4B(ModelOllamaBase[str, str]):
 
     def invoke(self, input: str) -> str:
         return ChatOllama(
-            model = "qwen3.5:4b",
+            model = ModelTypeOllama.MODEL_QWEN_3_5_4B.value,
             temperature = self._config.temperature,
             top_p = self._config.top_p,
             top_k = self._config.top_k,
