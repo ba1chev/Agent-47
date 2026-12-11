@@ -1,7 +1,8 @@
+from abc import ABC
 from enum import Enum
 
 
-class ModelType(Enum):
+class ModelType(ABC, Enum):
     """Identifies which model provider an agent should use.
     Each member maps to one concrete implementation of ModelBase.
     It lets the provider be chosen through configuration instead of being hard-coded in the agent.
