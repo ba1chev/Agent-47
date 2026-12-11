@@ -1,6 +1,10 @@
 from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_type import ModelTypeBedrockOpenAI
 from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_base import ModelBedrockOpenAIBase
+from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_5.model_bedrock_openai_gpt_5_5 import ModelBedrockOpenAIGpt5_5
+from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_4.model_bedrock_openai_gpt_5_4 import ModelBedrockOpenAIGpt5_4
 from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_factory.model_bedrock_openai_factory_base import ModelBedrockOpenAIFactoryBase
+from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_5.model_bedrock_openai_gpt_5_5_config import ModelBedrockOpenAIGpt5_5Config
+from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_4.model_bedrock_openai_gpt_5_4_config import ModelBedrockOpenAIGpt5_4Config
 
 
 class ModelBedrockOpenAIFactory(ModelBedrockOpenAIFactoryBase):
@@ -12,5 +16,9 @@ class ModelBedrockOpenAIFactory(ModelBedrockOpenAIFactoryBase):
 
     def create(self, type: ModelTypeBedrockOpenAI) -> ModelBedrockOpenAIBase:
         match type:
+            case ModelTypeBedrockOpenAI.MODEL_GPT_5_5:
+                return ModelBedrockOpenAIGpt5_5(ModelBedrockOpenAIGpt5_5Config())
+            case ModelTypeBedrockOpenAI.MODEL_GPT_5_4:
+                return ModelBedrockOpenAIGpt5_4(ModelBedrockOpenAIGpt5_4Config())
             case _:
                 raise ValueError(f"Unsupported Bedrock OpenAI model type: {type}")
