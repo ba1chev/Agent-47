@@ -7,7 +7,9 @@ TModelInput = TypeVar("TModelInput")
 TModelOutput = TypeVar("TModelOutput")
 
 
-class ModelBase(ABC, Generic[TModelInput, TModelOutput]):
+class ModelBase(ABC, Generic[
+    TModelInput, TModelOutput
+]):
     """Common interface for every language model provider.
     It hides the details of a specific SDK behind a single invoke method.
     Agents depend on this interface, so a provider can be swapped without changing agent logic.
