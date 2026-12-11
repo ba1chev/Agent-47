@@ -1,0 +1,27 @@
+from langchain_ollama.chat_models import ChatOllama
+
+from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.model.model_ollama.model_ollama_qwen3_5_9b.model_ollama_qwen3_5_9b_config import ModelOllamaQwen3_5_9BConfig
+
+
+class ModelOllamaQwen3_5_9B(ModelOllamaBase[str, str]):
+    """The qwen3.5:9b model running on a local Ollama server.
+    It is a mid sized model that gives noticeably better answers than the 4b version at the cost of speed.
+    It supports thinking, tool calling and image input.
+    Each call sends a single message and returns the model's reply as plain text.
+    No conversation history is kept between calls."""
+
+    _config: ModelOllamaQwen3_5_9BConfig
+
+    def __init__(self, config: ModelOllamaQwen3_5_9BConfig) -> None:
+        super().__init__(config)
+
+    def invoke(self, input: str) -> str:
+        return ChatOllama(
+            model = "qwen3.5:9b",
+            temperature = self._config.temperature,
+            top_p = self._config.top_p,
+            top_k = self._config.top_k,
+            num_predict = self._config.max_output_tokens,
+            num_ctx = self._config.max_input_tokens
+        ).invoke(input).content
