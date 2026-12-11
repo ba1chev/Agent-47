@@ -1,7 +1,7 @@
 from src.model.model_type import ModelType
 from src.model.model_base import ModelBase
-from src.model.model_factory.model_factory_base import ModelFactoryBase
 from src.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.model.model_factory.model_factory_base import ModelFactoryBase
 from src.model.model_ollama.model_ollama_factory.model_ollama_factory import ModelOllamaFactory
 
 
