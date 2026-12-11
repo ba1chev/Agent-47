@@ -1,6 +1,7 @@
 from langchain_ollama.chat_models import ChatOllama
 
 from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.model.model_ollama.model_ollama_qwen3_vl_8b_thinking.model_ollama_qwen3_vl_8b_thinking_config import ModelOllamaQwen3VL8BThinkingConfig
 
 
@@ -16,7 +17,7 @@ class ModelOllamaQwen3VL8BThinking(ModelOllamaBase[str, str]):
 
     def invoke(self, input: str) -> str:
         return ChatOllama(
-            model = "qwen3-vl:8b-thinking",
+            model = ModelTypeOllama.MODEL_QWEN_3_VL_8B_THINKING.value,
             temperature = self._config.temperature,
             top_p = self._config.top_p,
             top_k = self._config.top_k,
