@@ -1,6 +1,7 @@
 from langchain_ollama import OllamaEmbeddings
 
 from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.model.model_ollama.model_ollama_qwen3_embedding_0_6b.model_ollama_qwen3_embedding_0_6b_config import ModelOllamaQwen3Embedding0_6BConfig
 
 
@@ -16,7 +17,7 @@ class ModelOllamaQwen3Embedding0_6B(ModelOllamaBase[str, list[float]]):
 
     def invoke(self, input: str) -> list[float]:
         return OllamaEmbeddings(
-            model = "qwen3-embedding:0.6b",
+            model = ModelTypeOllama.MODEL_QWEN_3_EMBEDDING_0_6B.value,
             num_ctx = self._config.max_input_tokens,
             dimensions = self._config.dimensions
         ).embed_query(input)
