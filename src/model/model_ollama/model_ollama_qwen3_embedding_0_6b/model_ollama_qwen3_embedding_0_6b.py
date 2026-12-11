@@ -11,8 +11,6 @@ class ModelOllamaQwen3Embedding0_6B(ModelOllamaBase[str, list[float]]):
     Each call embeds a single text and returns its vector.
     The length of the vector can be reduced through its config to save storage."""
 
-    _config: ModelOllamaQwen3Embedding0_6BConfig
-
     def __init__(self, config: ModelOllamaQwen3Embedding0_6BConfig) -> None:
         super().__init__(config)
 
