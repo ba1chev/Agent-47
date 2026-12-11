@@ -5,3 +5,7 @@ langchain>=1.6
 langchain-core>=1.9
 langchain-community>=0.4
 langchain-ollama>=1.2
+anthropic[bedrock]>=2.20
+boto3>=1.44
+openai>=3.67
+aws-bedrock-token-generator>=1.1
