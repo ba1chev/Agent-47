@@ -10,3 +10,8 @@ class ModelTypeOllama(ModelType, Enum):
     The numeric values carry no meaning of their own and only need to be unique."""
 
     MODEL_QWEN_3_5_4B = 0
+    MODEL_QWEN_3_5_9B = 1
+    MODEL_QWEN_3_1_7B = 2
+    MODEL_QWEN_3_14B = 3
+    MODEL_QWEN_3_VL_8B_THINKING = 4
+    MODEL_QWEN_3_EMBEDDING_0_6B = 5
