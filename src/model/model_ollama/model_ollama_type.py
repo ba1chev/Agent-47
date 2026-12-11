@@ -7,11 +7,11 @@ class ModelTypeOllama(ModelType, Enum):
     Each member maps to one concrete subclass of ModelOllamaBase.
     Being a subclass of ModelType, its values tell the top level factory to use the Ollama factory.
     Adding a new Ollama model means adding a member here, a model class, a config class and a factory case.
-    The numeric values carry no meaning of their own and only need to be unique."""
+    Each value is the exact model ID the provider expects, so model classes never repeat it as a string."""
 
-    MODEL_QWEN_3_5_4B = 0
-    MODEL_QWEN_3_5_9B = 1
-    MODEL_QWEN_3_1_7B = 2
-    MODEL_QWEN_3_14B = 3
-    MODEL_QWEN_3_VL_8B_THINKING = 4
-    MODEL_QWEN_3_EMBEDDING_0_6B = 5
+    MODEL_QWEN_3_5_4B = "qwen3.5:4b"
+    MODEL_QWEN_3_5_9B = "qwen3.5:9b"
+    MODEL_QWEN_3_1_7B = "qwen3:1.7b"
+    MODEL_QWEN_3_14B = "qwen3:14b"
+    MODEL_QWEN_3_VL_8B_THINKING = "qwen3-vl:8b-thinking"
+    MODEL_QWEN_3_EMBEDDING_0_6B = "qwen3-embedding:0.6b"
