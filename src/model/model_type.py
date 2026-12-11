@@ -1,12 +1,9 @@
-from abc import ABC
 from enum import Enum
 
 
-class ModelType(ABC, Enum):
-    """Identifies which model provider an agent should use.
-    Each member maps to one concrete implementation of ModelBase.
-    It lets the provider be chosen through configuration instead of being hard-coded in the agent.
-    Adding a new provider means adding a member here and a matching model class.
-    The numeric values carry no meaning of their own and only need to be unique."""
-
-    MODEL_OLLAMA = 0
+class ModelType(Enum):
+    """Abstract base for the enums that identify models.
+    It has no members, so it cannot be used directly and only serves as a common parent.
+    Each provider defines its own subclass that lists the models it can run.
+    The top level factory recognises the provider by the subclass of the value it receives.
+    Adding a new provider means adding a new subclass of this enum and a matching factory."""
