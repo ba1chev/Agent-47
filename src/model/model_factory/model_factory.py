@@ -1,20 +1,20 @@
 from src.model.model_type import ModelType
 from src.model.model_base import ModelBase
-from src.model.model_ollama import ModelOllama
-from src.model.model_config import ModelConfig
 from src.model.model_factory.model_factory_base import ModelFactoryBase
+from src.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.model.model_ollama.model_ollama_factory.model_ollama_factory import ModelOllamaFactory
 
 
 class ModelFactory(ModelFactoryBase):
-    """Default factory that builds every model provider supported by the sandbox.
-    Each model it creates receives a ModelConfig with the default generation settings.
-    The requested ModelType selects which provider class is instantiated.
-    Supporting a new provider means adding a case here for its ModelType member.
-    It is the one place to change when the default configuration of models needs to differ."""
+    """Top level factory and the single entry point for creating any model in the sandbox.
+    It does not build models itself but hands the request to the factory of the right provider.
+    The provider is recognised by the enum subclass that the requested type belongs to.
+    Supporting a new provider means adding a case here that delegates to its factory.
+    An unknown type raises an error instead of silently returning nothing."""
 
     def create(self, type: ModelType) -> ModelBase:
-        config = ModelConfig()
         match type:
-            case ModelType.MODEL_OLLAMA:
-                return ModelOllama(config)
-            
+            case ModelTypeOllama():
+                return ModelOllamaFactory().create(type)
+            case _:
+                raise ValueError(f"Unsupported model type: {type}")
