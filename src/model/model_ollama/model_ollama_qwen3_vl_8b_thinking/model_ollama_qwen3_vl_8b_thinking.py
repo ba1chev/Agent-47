@@ -11,8 +11,6 @@ class ModelOllamaQwen3VL8BThinking(ModelOllamaBase[str, str]):
     Each call sends a single message and returns the model's reply as plain text.
     No conversation history is kept between calls."""
 
-    _config: ModelOllamaQwen3VL8BThinkingConfig
-
     def __init__(self, config: ModelOllamaQwen3VL8BThinkingConfig) -> None:
         super().__init__(config)
 
