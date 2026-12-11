@@ -11,8 +11,6 @@ class ModelOllamaQwen3_5_9B(ModelOllamaBase[str, str]):
     Each call sends a single message and returns the model's reply as plain text.
     No conversation history is kept between calls."""
 
-    _config: ModelOllamaQwen3_5_9BConfig
-
     def __init__(self, config: ModelOllamaQwen3_5_9BConfig) -> None:
         super().__init__(config)
 
