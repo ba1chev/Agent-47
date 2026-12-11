@@ -11,8 +11,6 @@ class ModelOllamaQwen3_5_4B(ModelOllamaBase[str, str]):
     The settings from its config are passed to Ollama on every call.
     No conversation history is kept between calls."""
 
-    _config: ModelOllamaQwen3_5_4BConfig
-
     def __init__(self, config: ModelOllamaQwen3_5_4BConfig) -> None:
         super().__init__(config)
 
