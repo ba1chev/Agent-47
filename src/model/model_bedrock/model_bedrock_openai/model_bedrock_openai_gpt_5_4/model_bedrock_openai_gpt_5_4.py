@@ -2,6 +2,7 @@ from openai import OpenAI, omit
 from aws_bedrock_token_generator import provide_token
 
 from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_base import ModelBedrockOpenAIBase
+from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_type import ModelTypeBedrockOpenAI
 from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_4.model_bedrock_openai_gpt_5_4_config import ModelBedrockOpenAIGpt5_4Config
 
 
@@ -21,7 +22,7 @@ class ModelBedrockOpenAIGpt5_4(ModelBedrockOpenAIBase[str, str]):
             base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
         )
         with client.responses.stream(
-            model = "openai.gpt-5.4",
+            model = ModelTypeBedrockOpenAI.MODEL_GPT_5_4.value,
             max_output_tokens = self._config.max_output_tokens,
             reasoning = {"effort": self._config.reasoning_effort} if self._config.reasoning_effort else omit,
             input = input
