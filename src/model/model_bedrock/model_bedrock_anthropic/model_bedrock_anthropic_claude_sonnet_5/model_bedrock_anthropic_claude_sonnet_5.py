@@ -2,6 +2,7 @@ from boto3 import Session
 from anthropic import AnthropicBedrockMantle, omit
 
 from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_base import ModelBedrockAnthropicBase
+from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_type import ModelTypeBedrockAnthropic
 from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_claude_sonnet_5.model_bedrock_anthropic_claude_sonnet_5_config import ModelBedrockAnthropicClaudeSonnet5Config
 
 
@@ -20,7 +21,7 @@ class ModelBedrockAnthropicClaudeSonnet5(ModelBedrockAnthropicBase[str, str]):
             aws_region = self._config.aws_region or Session().region_name
         )
         with client.messages.stream(
-            model = "anthropic.claude-sonnet-5",
+            model = ModelTypeBedrockAnthropic.MODEL_CLAUDE_SONNET_5.value,
             max_tokens = self._config.max_output_tokens,
             output_config = {"effort": self._config.effort} if self._config.effort else omit,
             cache_control = {"type": "ephemeral"} if self._config.prompt_caching else omit,
