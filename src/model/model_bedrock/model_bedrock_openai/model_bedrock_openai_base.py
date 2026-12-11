@@ -12,8 +12,8 @@ class ModelBedrockOpenAIBase(ModelBedrockBase[
 ]):
     """Common base for every OpenAI model served through AWS Bedrock.
     It groups the OpenAI models so the OpenAI factory can return any of them under one type.
-    On Bedrock these are the open weight models that OpenAI publishes, not the models from the OpenAI API.
-    Their settings differ from other vendors, for example sampling parameters and reasoning effort.
+    OpenAI models on Bedrock are called through the OpenAI SDK on the OpenAI compatible endpoint of Bedrock.
+    Their settings differ from other vendors, for example reasoning effort instead of thinking effort.
     Subclasses implement invoke and pass their own config to the Bedrock client."""
 
     def __init__(self, config: ModelConfig) -> None:
