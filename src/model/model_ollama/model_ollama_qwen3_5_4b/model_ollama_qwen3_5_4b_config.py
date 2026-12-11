@@ -1,5 +1,5 @@
-from typing import Optional
 from pydantic import Field
+from typing import Optional
 
 from src.model.model_config import ModelConfig
 
@@ -51,5 +51,6 @@ class ModelOllamaQwen3_5_4BConfig(ModelConfig):
             "generated tokens. The model supports up to 262144, but larger windows use more memory."
         ),
         default = 32768,
-        gt = 0
+        gt = 0,
+        le = 262144
     )
