@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from pydantic import BaseModel, Field
 
-from src.context.context_failure.context_failure_type import ContextFailureType
+from src.llm.context.context_failure.context_failure_type import ContextFailureType
 
 
 class ContextFailureBase(ABC, BaseModel):
