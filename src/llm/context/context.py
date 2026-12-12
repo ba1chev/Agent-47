@@ -1,10 +1,10 @@
 from typing import Optional
 
-from src.message.message_base import MessageBase
-from src.context.context_config import ContextConfig
-from src.message.message_system.message_system import MessageSystem
-from src.context.context_failure.context_failure_base import ContextFailureBase
-from src.context.context_failure.context_failure_manager import ContextFailureManager
+from src.llm.message.message_base import MessageBase
+from src.llm.context.context_config import ContextConfig
+from src.llm.message.message_system.message_system import MessageSystem
+from src.llm.context.context_failure.context_failure_base import ContextFailureBase
+from src.llm.context.context_failure.context_failure_manager import ContextFailureManager
 
 
 class Context:
