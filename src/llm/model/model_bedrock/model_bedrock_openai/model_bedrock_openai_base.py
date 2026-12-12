@@ -1,5 +1,5 @@
-from src.model.model_config import ModelConfig
-from src.model.model_bedrock.model_bedrock_base import ModelBedrockBase
+from src.llm.model.model_config import ModelConfig
+from src.llm.model.model_bedrock.model_bedrock_base import ModelBedrockBase
 
 
 class ModelBedrockOpenAIBase(ModelBedrockBase):
