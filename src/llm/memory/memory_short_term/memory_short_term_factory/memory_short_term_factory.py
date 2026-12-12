@@ -1,8 +1,8 @@
-from src.context.context_window import ContextWindow
-from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
-from src.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
-from src.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory_base import MemoryShortTermFactoryBase
-from src.memory.memory_short_term.memory_short_term_context_window.memory_short_term_context_window import MemoryShortTermContextWindow
+from src.llm.context.context_window import ContextWindow
+from src.llm.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.llm.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
+from src.llm.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory_base import MemoryShortTermFactoryBase
+from src.llm.memory.memory_short_term.memory_short_term_context_window.memory_short_term_context_window import MemoryShortTermContextWindow
 
 
 class MemoryShortTermFactory(MemoryShortTermFactoryBase):
