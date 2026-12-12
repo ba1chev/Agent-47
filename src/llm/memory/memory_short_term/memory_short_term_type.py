@@ -1,5 +1,5 @@
 from enum import Enum
-from src.memory.memory_type import MemoryType
+from src.llm.memory.memory_type import MemoryType
 
 
 class MemoryTypeShortTerm(MemoryType, Enum):
