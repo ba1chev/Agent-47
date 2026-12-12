@@ -1,15 +1,15 @@
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar, Optional
 
-from src.context.context import Context
-from src.agent.agent_config import AgentConfig
-from src.context.context_window import ContextWindow
-from src.memory.memory_factory.memory_factory import MemoryFactory
-from src.message.message_system.message_system import MessageSystem
-from src.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
-from src.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
-from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
-from src.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
+from src.llm.context.context import Context
+from src.llm.agent.agent_config import AgentConfig
+from src.llm.context.context_window import ContextWindow
+from src.llm.memory.memory_factory.memory_factory import MemoryFactory
+from src.llm.message.message_system.message_system import MessageSystem
+from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
+from src.llm.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
+from src.llm.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.llm.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
 
 TAgentInput = TypeVar("TAgentInput")
 TAgentOutput = TypeVar("TAgentOutput")
