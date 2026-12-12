@@ -1,11 +1,11 @@
 from boto3 import Session
 from anthropic import AnthropicBedrockMantle, omit
 
-from src.message.message_ai.message_ai import MessageAI
-from src.message.message_human.message_human import MessageHuman
-from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_base import ModelBedrockAnthropicBase
-from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_type import ModelTypeBedrockAnthropic
-from src.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_claude_opus_5.model_bedrock_anthropic_claude_opus_5_config import ModelBedrockAnthropicClaudeOpus5Config
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_base import ModelBedrockAnthropicBase
+from src.llm.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_type import ModelTypeBedrockAnthropic
+from src.llm.model.model_bedrock.model_bedrock_anthropic.model_bedrock_anthropic_claude_opus_5.model_bedrock_anthropic_claude_opus_5_config import ModelBedrockAnthropicClaudeOpus5Config
 
 
 class ModelBedrockAnthropicClaudeOpus5(ModelBedrockAnthropicBase):
