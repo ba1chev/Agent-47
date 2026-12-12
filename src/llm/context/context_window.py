@@ -1,7 +1,7 @@
-from src.context.context import Context
-from src.message.message_base import MessageBase
-from src.context.context_failure.context_failure_base import ContextFailureBase
-from src.context.context_failure.context_failure_content_distraction.context_failure_content_distraction import ContextFailureContentDistraction
+from src.llm.context.context import Context
+from src.llm.message.message_base import MessageBase
+from src.llm.context.context_failure.context_failure_base import ContextFailureBase
+from src.llm.context.context_failure.context_failure_content_distraction.context_failure_content_distraction import ContextFailureContentDistraction
 
 
 class ContextWindow:
