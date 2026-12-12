@@ -1,4 +1,4 @@
-from src.memory.memory_base import MemoryBase
+from src.llm.memory.memory_base import MemoryBase
 
 
 class MemoryShortTermBase(MemoryBase):
