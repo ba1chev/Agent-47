@@ -1,6 +1,6 @@
-from src.message.message_base import MessageBase
-from src.context.context_failure.context_failure_base import ContextFailureBase
-from src.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
+from src.llm.message.message_base import MessageBase
+from src.llm.context.context_failure.context_failure_base import ContextFailureBase
+from src.llm.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
 
 
 class ContextOperationManager:
