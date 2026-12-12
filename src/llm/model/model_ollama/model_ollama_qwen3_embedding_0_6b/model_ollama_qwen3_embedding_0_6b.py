@@ -1,5 +1,7 @@
+from typing import Optional
 from langchain_ollama import OllamaEmbeddings
 
+from src.llm.tool.tool_base import ToolBase
 from src.llm.model.model_base import ModelBase
 from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.llm.model.model_ollama.model_ollama_qwen3_embedding_0_6b.model_ollama_qwen3_embedding_0_6b_config import ModelOllamaQwen3Embedding0_6BConfig
@@ -18,7 +20,7 @@ class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
     def get_type(self) -> ModelTypeOllama:
         return ModelTypeOllama.MODEL_QWEN_3_EMBEDDING_0_6B
 
-    def invoke(self, input: str) -> list[float]:
+    def invoke(self, input: str, tools: Optional[list[ToolBase]] = None) -> list[float]:
         return OllamaEmbeddings(
             model = self.get_type().value,
             num_ctx = self._config.max_input_tokens,
