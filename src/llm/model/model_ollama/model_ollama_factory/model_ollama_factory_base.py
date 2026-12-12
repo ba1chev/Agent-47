@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from src.model.model_ollama.model_ollama_type import ModelTypeOllama
-from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.llm.model.model_ollama.model_ollama_base import ModelOllamaBase
 
 
 class ModelOllamaFactoryBase(ABC):
