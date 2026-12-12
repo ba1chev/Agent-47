@@ -14,7 +14,7 @@ class MemoryShortTermFactory(MemoryShortTermFactoryBase):
 
     def create(self, type: MemoryTypeShortTerm, context_window: ContextWindow) -> MemoryShortTermBase:
         match type:
-            case MemoryTypeShortTerm.CONTEXT_WINDOW:
+            case MemoryTypeShortTerm.MEMORY_CONTEXT_WINDOW:
                 return MemoryShortTermContextWindow(context_window)
             case _:
                 raise ValueError(f"Unsupported short term memory type: {type}")
