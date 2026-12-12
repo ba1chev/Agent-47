@@ -1,12 +1,12 @@
 from typing import Any
 
-from src.message.message_type import MessageType
-from src.message.message_base import MessageBase
-from src.message.message_ai.message_ai import MessageAI
-from src.message.message_tool.message_tool import MessageTool
-from src.message.message_human.message_human import MessageHuman
-from src.message.message_system.message_system import MessageSystem
-from src.message.message_factory.message_factory_base import MessageFactoryBase
+from src.llm.message.message_type import MessageType
+from src.llm.message.message_base import MessageBase
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_tool.message_tool import MessageTool
+from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.message.message_system.message_system import MessageSystem
+from src.llm.message.message_factory.message_factory_base import MessageFactoryBase
 
 
 class MessageFactory(MessageFactoryBase):
