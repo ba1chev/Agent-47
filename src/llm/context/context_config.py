@@ -5,14 +5,15 @@ from src.llm.context.context_failure.context_failure_policy.context_failure_poli
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_confusion.context_failure_policy_content_confusion import ContextFailurePolicyContentConfusion
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_poisoning.context_failure_policy_content_poisoning import ContextFailurePolicyContentPoisoning
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_distraction.context_failure_policy_content_distraction import ContextFailurePolicyContentDistraction
+from src.llm.context.context_failure.context_failure_detector.context_failure_detector_content_distraction.context_failure_detector_content_distraction import ContextFailureDetectorContentDistraction
 
 
 class ContextConfig(BaseModel):
-    """Settings that decide how a context reacts to the failures it can run into.
-    Each kind of failure has its own field that holds the policy used to handle it.
-    A policy describes what happens to the context once the failure is detected, for example removing or rewriting messages.
-    Leaving a field empty means that failure is not handled and the context stays as it is.
-    Swapping one policy for another makes it easy to compare strategies against the same conversation."""
+    """Settings that decide how a context finds and handles the failures it can run into.
+    A detector field says how a failure is found, and a policy field says what happens once it is found.
+    A policy describes how the context changes, for example by removing or trimming messages.
+    Leaving a field empty means that failure is not looked for or not handled, and the context stays as it is.
+    Swapping one detector or policy for another makes it easy to compare strategies against the same conversation."""
 
     model_config = ConfigDict(arbitrary_types_allowed = True)
 
@@ -26,6 +27,10 @@ class ContextConfig(BaseModel):
     )
     content_poisoning_policy: Optional[ContextFailurePolicyContentPoisoning] = Field(
         description = "Policy for content poisoning, when a hallucination or an error gets into the context and is repeated later. None means it is left as it is.",
+        default = None
+    )
+    content_distraction_detector: Optional[ContextFailureDetectorContentDistraction] = Field(
+        description = "Detector for content distraction, it reports the failure when the context grows past its token limit. None means distraction is not looked for.",
         default = None
     )
     content_distraction_policy: Optional[ContextFailurePolicyContentDistraction] = Field(
