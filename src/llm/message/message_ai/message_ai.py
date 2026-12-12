@@ -1,10 +1,10 @@
 from pydantic import Field
 from typing import Any, Literal, Optional
 
-from src.message.message_type import MessageType
-from src.message.message_base import MessageBase
-from src.message.message_ai.message_ai_usage import MessageAIUsage
-from src.message.message_ai.message_ai_tool_call import MessageAIToolCall
+from src.llm.message.message_type import MessageType
+from src.llm.message.message_base import MessageBase
+from src.llm.message.message_ai.message_ai_usage import MessageAIUsage
+from src.llm.message.message_ai.message_ai_tool_call import MessageAIToolCall
 
 
 class MessageAI(MessageBase):
