@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 
-from src.context.context_window import ContextWindow
-from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
-from src.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
+from src.llm.context.context_window import ContextWindow
+from src.llm.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.llm.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
 
 
 class MemoryShortTermFactoryBase(ABC):
