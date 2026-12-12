@@ -1,11 +1,11 @@
 from openai import OpenAI, omit
 from aws_bedrock_token_generator import provide_token
 
-from src.message.message_ai.message_ai import MessageAI
-from src.message.message_human.message_human import MessageHuman
-from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_base import ModelBedrockOpenAIBase
-from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_type import ModelTypeBedrockOpenAI
-from src.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_5.model_bedrock_openai_gpt_5_5_config import ModelBedrockOpenAIGpt5_5Config
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_base import ModelBedrockOpenAIBase
+from src.llm.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_type import ModelTypeBedrockOpenAI
+from src.llm.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_gpt_5_5.model_bedrock_openai_gpt_5_5_config import ModelBedrockOpenAIGpt5_5Config
 
 
 class ModelBedrockOpenAIGpt5_5(ModelBedrockOpenAIBase):
