@@ -3,7 +3,6 @@ from typing import Optional
 from src.llm.message.message_base import MessageBase
 from src.llm.context.context_config import ContextConfig
 from src.llm.message.message_system.message_system import MessageSystem
-from src.llm.context.context_failure.context_failure_base import ContextFailureBase
 from src.llm.context.context_failure.context_failure_manager import ContextFailureManager
 
 
@@ -11,7 +10,7 @@ class Context:
     """Everything a model sees during one conversation.
     It keeps the fixed parts, the system prompt, the project instructions and the tool descriptions, apart from the growing history.
     New messages, including tool results, are added to the history through update.
-    When failures are found, apply_policies lets the policies from the config clean up the history.
+    apply_policies lets the detectors from the config look for failures and the policies clean up the history.
     The fixed parts are never touched by the policies, so the model always keeps its instructions."""
 
     def __init__(self, system_prompt: MessageSystem,
@@ -28,8 +27,8 @@ class Context:
     def update(self, message: MessageBase) -> None:
         self._message_history.append(message)
 
-    def apply_policies(self, failures: list[ContextFailureBase]) -> bool:
-        messages = ContextFailureManager.manage(self._config, self._message_history, failures)
+    def apply_policies(self) -> bool:
+        messages = ContextFailureManager.manage(self._config, self.get_fixed_messages(), self._message_history)
         changed = messages != self._message_history
         self._message_history = messages
         return changed
