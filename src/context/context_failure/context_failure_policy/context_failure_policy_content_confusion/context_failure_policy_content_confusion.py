@@ -27,3 +27,6 @@ class ContextFailurePolicyContentConfusion(ContextFailurePolicyBase):
         description = "Operations that run in order when the failure is found. By default ContextOperationRemove.",
         default_factory = lambda: [ContextOperationRemove()]
     )
+
+    def clone(self) -> ContextFailurePolicyContentConfusion:
+        return self.model_copy(deep = True)
