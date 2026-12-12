@@ -1,13 +1,73 @@
+from typing import Any
+from time import perf_counter
+from json import dumps, loads
+from openai import OpenAI, omit
+from aws_bedrock_token_generator import provide_token
+
 from src.llm.model.model_config import ModelConfig
+from src.llm.message.message_base import MessageBase
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_tool.message_tool import MessageTool
+from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.message.message_ai.message_ai_usage import MessageAIUsage
+from src.llm.message.message_system.message_system import MessageSystem
 from src.llm.model.model_bedrock.model_bedrock_base import ModelBedrockBase
+from src.llm.message.message_ai.message_ai_tool_call import MessageAIToolCall
 
 
 class ModelBedrockOpenAIBase(ModelBedrockBase):
     """Common base for every OpenAI model served through AWS Bedrock.
-    It groups the OpenAI models so the OpenAI factory can return any of them under one type.
-    OpenAI models on Bedrock are called through the OpenAI SDK on the OpenAI compatible endpoint of Bedrock.
-    Their settings differ from other vendors, for example reasoning effort instead of thinking effort.
-    Subclasses implement invoke and pass their own config to the Bedrock client."""
+    It implements the whole call through the OpenAI SDK with the Responses API on the OpenAI compatible endpoint of Bedrock.
+    System messages become the instructions, and tool calls and results become function call items.
+    A short lived Bedrock token is generated from the AWS credentials on every call, so no API key is stored.
+    Their settings differ from other vendors, for example reasoning effort instead of thinking effort."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
+
+    def invoke(self, input: list[MessageBase]) -> MessageAI:
+        client = OpenAI(
+            api_key = provide_token(region = self._config.aws_region),
+            base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
+        )
+        instructions = "\n\n".join(message.content for message in input if isinstance(message, MessageSystem))
+        start = perf_counter()
+        with client.responses.stream(
+            model = self.get_type().value,
+            max_output_tokens = self._config.max_output_tokens,
+            reasoning = {"effort": self._config.reasoning_effort} if self._config.reasoning_effort else omit,
+            instructions = instructions or omit,
+            input = [item for message in input if not isinstance(message, MessageSystem) for item in self._to_openai(message)]
+        ) as stream:
+            response = stream.get_final_response()
+        if response.status != "completed":
+            raise RuntimeError(f"{self.get_type().value} did not complete the response: {response.status} {response.incomplete_details}")
+        cached = response.usage.input_tokens_details.cached_tokens if response.usage.input_tokens_details else 0
+        return MessageAI(
+            content = response.output_text,
+            tool_calls = [MessageAIToolCall(id = item.call_id, name = item.name, arguments = loads(item.arguments)) for item in response.output if item.type == "function_call"],
+            thinking = "".join(part.text for item in response.output if item.type == "reasoning" for part in item.summary) or None,
+            model = self.get_type().value,
+            stop_reason = response.status,
+            usage = MessageAIUsage(
+                input_tokens = response.usage.input_tokens - cached,
+                output_tokens = response.usage.output_tokens,
+                cache_read_tokens = cached,
+                latency_ms = round((perf_counter() - start) * 1000)
+            ),
+            raw = response
+        )
+
+    @staticmethod
+    def _to_openai(message: MessageBase) -> list[dict[str, Any]]:
+        match message:
+            case MessageHuman():
+                return [{"role": "user", "content": message.content}]
+            case MessageAI():
+                text = [{"role": "assistant", "content": message.content}] if message.content else list()
+                calls = [{"type": "function_call", "call_id": call.id, "name": call.name, "arguments": dumps(call.arguments)} for call in message.tool_calls]
+                return text + calls
+            case MessageTool():
+                return [{"type": "function_call_output", "call_id": message.tool_call_id, "output": message.content}]
+            case _:
+                raise ValueError(f"Unsupported message: {type(message).__name__}")
