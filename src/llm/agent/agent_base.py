@@ -38,7 +38,7 @@ class AgentBase(ABC, Generic[
             tool_descriptions, config.context
         )
         self._context_window: ContextWindow = ContextWindow(
-            self._context, config.max_context_tokens, config.distraction_threshold
+            self._context, config.max_context_tokens
         )
         self._short_term_memory: MemoryShortTermBase = memory_factory.create(
             MemoryTypeShortTerm.MEMORY_CONTEXT_WINDOW, self._context_window
