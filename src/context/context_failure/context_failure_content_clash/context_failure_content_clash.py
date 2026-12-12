@@ -16,3 +16,6 @@ class ContextFailureContentClash(ContextFailureBase):
         description = "Always ContextFailureType.CONTENT_CLASH.",
         default = ContextFailureType.CONTENT_CLASH
     )
+
+    def clone(self) -> ContextFailureContentClash:
+        return self.model_copy(deep = True)
