@@ -1,8 +1,8 @@
 from pydantic import Field
 from typing import Literal
 
-from src.message.message_type import MessageType
-from src.message.message_base import MessageBase
+from src.llm.message.message_type import MessageType
+from src.llm.message.message_base import MessageBase
 
 
 class MessageTool(MessageBase):
