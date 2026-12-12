@@ -16,3 +16,6 @@ class ContextFailureContentPoisoning(ContextFailureBase):
         description = "Always ContextFailureType.CONTENT_POISONING.",
         default = ContextFailureType.CONTENT_POISONING
     )
+
+    def clone(self) -> ContextFailureContentPoisoning:
+        return self.model_copy(deep = True)
