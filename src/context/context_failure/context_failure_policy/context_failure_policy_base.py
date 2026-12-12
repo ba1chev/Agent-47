@@ -1,0 +1,2 @@
+class ContextFailurePolicyBase:
+    pass
