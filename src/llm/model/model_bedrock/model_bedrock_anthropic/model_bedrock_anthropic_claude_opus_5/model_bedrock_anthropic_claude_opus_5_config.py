@@ -1,7 +1,7 @@
 from pydantic import Field
 from typing import Literal, Optional
 
-from src.model.model_config import ModelConfig
+from src.llm.model.model_config import ModelConfig
 
 
 class ModelBedrockAnthropicClaudeOpus5Config(ModelConfig):
