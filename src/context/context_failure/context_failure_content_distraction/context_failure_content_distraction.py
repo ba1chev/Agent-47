@@ -16,3 +16,6 @@ class ContextFailureContentDistraction(ContextFailureBase):
         description = "Always ContextFailureType.CONTENT_DISTRACTION.",
         default = ContextFailureType.CONTENT_DISTRACTION
     )
+
+    def clone(self) -> ContextFailureContentDistraction:
+        return self.model_copy(deep = True)
