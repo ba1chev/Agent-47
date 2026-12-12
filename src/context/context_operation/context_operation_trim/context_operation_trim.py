@@ -19,3 +19,6 @@ class ContextOperationTrim(ContextOperationBase):
 
     def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
         return messages[max(len(messages) - self._max_messages, 0):]
+
+    def clone(self) -> ContextOperationTrim:
+        return ContextOperationTrim(self._max_messages)
