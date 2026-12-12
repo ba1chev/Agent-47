@@ -16,3 +16,6 @@ class MessageSystem(MessageBase):
         description = "Always MessageType.SYSTEM.",
         default = MessageType.SYSTEM
     )
+
+    def clone(self) -> MessageSystem:
+        return self.model_copy(deep = True)
