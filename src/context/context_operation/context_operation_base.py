@@ -19,3 +19,7 @@ class ContextOperationBase(ABC):
     @abstractmethod
     def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
         raise NotImplementedError("Must be implemented")
+
+    @abstractmethod
+    def clone(self) -> ContextOperationBase:
+        raise NotImplementedError("Must be implemented")
