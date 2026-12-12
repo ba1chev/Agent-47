@@ -1,11 +1,11 @@
 from typing import Literal
 from pydantic import Field
 
-from src.context.context_failure.context_failure_type import ContextFailureType
-from src.context.context_operation.context_operation_base import ContextOperationBase
-from src.context.context_operation.context_operation_remove.context_operation_remove import ContextOperationRemove
-from src.context.context_failure.context_failure_policy.context_failure_policy_type import ContextFailurePolicyType
-from src.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
+from src.llm.context.context_failure.context_failure_type import ContextFailureType
+from src.llm.context.context_operation.context_operation_base import ContextOperationBase
+from src.llm.context.context_operation.context_operation_remove.context_operation_remove import ContextOperationRemove
+from src.llm.context.context_failure.context_failure_policy.context_failure_policy_type import ContextFailurePolicyType
+from src.llm.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
 
 
 class ContextFailurePolicyContentPoisoning(ContextFailurePolicyBase):
