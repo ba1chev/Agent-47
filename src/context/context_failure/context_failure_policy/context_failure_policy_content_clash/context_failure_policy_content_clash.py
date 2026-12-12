@@ -27,3 +27,6 @@ class ContextFailurePolicyContentClash(ContextFailurePolicyBase):
         description = "Operations that run in order when the failure is found. By default ContextOperationKeepLatest.",
         default_factory = lambda: [ContextOperationKeepLatest()]
     )
+
+    def clone(self) -> ContextFailurePolicyContentClash:
+        return self.model_copy(deep = True)
