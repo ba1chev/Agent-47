@@ -16,3 +16,6 @@ class MessageHuman(MessageBase):
         description = "Always MessageType.HUMAN.",
         default = MessageType.HUMAN
     )
+
+    def clone(self) -> MessageHuman:
+        return self.model_copy(deep = True)
