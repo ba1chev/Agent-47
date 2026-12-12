@@ -1,0 +1,22 @@
+from src.llm.agent.agent_type import AgentType
+from src.llm.agent.agent_base import AgentBase
+from src.llm.model.model_base import ModelBase
+from src.llm.agent.agent_config import AgentConfig
+from src.llm.agent.agent_chat.agent_chat import AgentChat
+from src.llm.message.message_system.message_system import MessageSystem
+from src.llm.agent.agent_factory.agent_factory_base import AgentFactoryBase
+
+
+class AgentFactory(AgentFactoryBase):
+    """Default factory for all agents in the sandbox.
+    The requested AgentType member selects which agent class is instantiated.
+    Each agent is created with the given system prompt and model and a default config.
+    Supporting a new agent means adding a case here for its member.
+    An unknown type raises an error instead of silently returning nothing."""
+
+    def create(self, type: AgentType, system_prompt: MessageSystem, model: ModelBase) -> AgentBase:
+        match type:
+            case AgentType.AGENT_CHAT:
+                return AgentChat(system_prompt, None, None, AgentConfig(), model)
+            case _:
+                raise ValueError(f"Unsupported agent type: {type}")
