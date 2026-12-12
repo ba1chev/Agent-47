@@ -1,0 +1,2 @@
+class ContextFailureFactory:
+    pass
