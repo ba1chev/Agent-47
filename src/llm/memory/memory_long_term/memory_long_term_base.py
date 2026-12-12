@@ -1,7 +1,7 @@
 from abc import abstractmethod
 
-from src.memory.memory_base import MemoryBase
-from src.message.message_base import MessageBase
+from src.llm.memory.memory_base import MemoryBase
+from src.llm.message.message_base import MessageBase
 
 
 class MemoryLongTermBase(MemoryBase):
