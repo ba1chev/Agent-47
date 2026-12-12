@@ -1,7 +1,9 @@
+from typing import Optional
 from time import perf_counter
 from langchain_ollama.chat_models import ChatOllama
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage, HumanMessage, SystemMessage
 
+from src.llm.tool.tool_base import ToolBase
 from src.llm.model.model_base import ModelBase
 from src.llm.model.model_config import ModelConfig
 from src.llm.message.message_base import MessageBase
@@ -19,13 +21,13 @@ class ModelOllamaBase(ModelBase[
     """Common base for every chat model that runs on a local Ollama server.
     It implements the whole call, so a concrete model only says which model it is and which config it uses.
     The conversation is converted to LangChain messages, sent through ChatOllama and the reply is converted back.
-    A previous reply of an Ollama model is sent back in its original form, so nothing the model produced is lost.
+    Tools are bound to the client in the OpenAI function format, and a previous reply is sent back in its original form.
     The models must already be pulled into Ollama and the server must be running."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
 
-    def invoke(self, input: list[MessageBase]) -> MessageAI:
+    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
         client = ChatOllama(
             model = self.get_type().value,
             temperature = self._config.temperature,
@@ -34,6 +36,12 @@ class ModelOllamaBase(ModelBase[
             num_predict = self._config.max_output_tokens,
             num_ctx = self._config.max_input_tokens
         )
+        if tools:
+            client = client.bind_tools([{"type": "function", "function": {
+                "name": tool.get_type().value,
+                "description": tool.get_description(),
+                "parameters": tool.get_input_type().model_json_schema()
+            }} for tool in tools])
         start = perf_counter()
         response = client.invoke([self._to_ollama(message) for message in input])
         usage = response.usage_metadata or dict()
