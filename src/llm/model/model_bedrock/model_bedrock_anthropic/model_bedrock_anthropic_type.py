@@ -1,5 +1,5 @@
 from enum import Enum
-from src.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
+from src.llm.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
 
 
 class ModelTypeBedrockAnthropic(ModelTypeBedrock, Enum):
