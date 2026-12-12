@@ -7,6 +7,7 @@ from src.srv.request.request_chat import RequestChat
 from src.srv.response.response_chat import ResponseChat
 from src.llm.agent.agent_factory.agent_factory import AgentFactory
 from src.llm.model.model_factory.model_factory import ModelFactory
+from src.llm.message.message_human.message_human import MessageHuman
 from src.llm.message.message_system.message_system import MessageSystem
 from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.llm.model.model_bedrock.model_bedrock_openai.model_bedrock_openai_type import ModelTypeBedrockOpenAI
@@ -36,6 +37,7 @@ def chat(request: RequestChat) -> ResponseChat:
             ModelFactory().create(MODELS[request.model])
         )
     try:
-        return ResponseChat(reply = agents[request.conversation_id].invoke(request.message))
+        response = agents[request.conversation_id].invoke(MessageHuman(content = request.message))
+        return ResponseChat(reply = response.content)
     except Exception as error:
         raise HTTPException(status_code = 502, detail = f"{type(error).__name__}: {error}")
