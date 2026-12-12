@@ -1,7 +1,7 @@
 from pydantic import Field
 from typing import Optional
 
-from src.model.model_config import ModelConfig
+from src.llm.model.model_config import ModelConfig
 
 
 class ModelOllamaQwen3VL8BThinkingConfig(ModelConfig):
