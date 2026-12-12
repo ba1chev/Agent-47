@@ -1,4 +1,4 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.context.context_failure.context_failure_type import ContextFailureType
@@ -25,3 +25,7 @@ class ContextFailurePolicyBase(ABC, BaseModel):
         description = "Operations that run in order when the failure is found.",
         default_factory = list
     )
+
+    @abstractmethod
+    def clone(self) -> ContextFailurePolicyBase:
+        raise NotImplementedError("Must be implemented")
