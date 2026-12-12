@@ -1,5 +1,5 @@
-from abc import ABC
 from uuid import uuid4
+from abc import ABC, abstractmethod
 from pydantic import BaseModel, Field
 from datetime import datetime, timezone
 
@@ -28,3 +28,7 @@ class MessageBase(ABC, BaseModel):
         description = "Text content of the message. It can be empty, for example when the AI only calls tools.",
         default = ""
     )
+
+    @abstractmethod
+    def clone(self) -> MessageBase:
+        raise NotImplementedError("Must be implemented")
