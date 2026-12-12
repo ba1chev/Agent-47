@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from pydantic import BaseModel, Field
 from datetime import datetime, timezone
 
-from src.message.message_type import MessageType
+from src.llm.message.message_type import MessageType
 
 
 class MessageBase(ABC, BaseModel):
