@@ -1,11 +1,18 @@
+from typing import Literal
+from pydantic import Field
+
+from src.context.context_failure.context_failure_type import ContextFailureType
 from src.context.context_failure.context_failure_base import ContextFailureBase
 
 
 class ContextFailureContentDistraction(ContextFailureBase):
     """The content distraction failure of a context.
     It happens when the context grows so long that the model focuses on it instead of the task.
-    This class describes the failure, while handling it is the job of its policy.
-    It is built by the failure factory from ContextFailureType.CONTENT_DISTRACTION.
-    Its detection logic will be added here later."""
+    Its message ids point to the oldest messages that make the context too long.
+    It only describes the problem, while ContextFailurePolicyContentDistraction decides how to handle it.
+    It is built by the failure factory from ContextFailureType.CONTENT_DISTRACTION."""
 
-    pass
+    type: Literal[ContextFailureType.CONTENT_DISTRACTION] = Field(
+        description = "Always ContextFailureType.CONTENT_DISTRACTION.",
+        default = ContextFailureType.CONTENT_DISTRACTION
+    )
