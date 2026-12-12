@@ -1,0 +1,19 @@
+from src.message.message_base import MessageBase
+from src.context.context_failure.context_failure_base import ContextFailureBase
+from src.context.context_operation.context_operation_type import ContextOperationType
+from src.context.context_operation.context_operation_base import ContextOperationBase
+
+
+class ContextOperationKeepLatest(ContextOperationBase):
+    """Keeps only the latest of the messages that the failure points to.
+    It suits a clash, where several messages say different things and the newest one is trusted.
+    The latest message is the one that comes last in the conversation.
+    Messages that are not listed in the failure stay in the same order.
+    It is built by the operation factory from ContextOperationType.KEEP_LATEST."""
+
+    def get_type(self) -> ContextOperationType:
+        return ContextOperationType.KEEP_LATEST
+
+    def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
+        ids = [message.id for message in messages if message.id in failure.message_ids]
+        return [message for message in messages if message.id not in ids[:-1]]
