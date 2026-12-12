@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from src.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
-from src.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
+from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
+from src.llm.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
 
 
 class MemoryLongTermFactoryBase(ABC):
