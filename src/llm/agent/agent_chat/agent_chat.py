@@ -8,17 +8,17 @@ class AgentChat(AgentBase[MessageHuman, MessageAI]):
     Every message from the human and every reply from the model is added to the context.
     The model is chosen from outside, so the same agent can be tried with any chat model.
     Before every call the policies of the context clean up the history, and the model gets what fits into the context window.
-    It uses no tools and no long term memory, which makes it a baseline for other strategies."""
+    It makes a single model call per message and runs no tools, which makes it a baseline for other strategies."""
 
     def invoke(self, input: MessageHuman) -> MessageAI:
         self._context.update(input)
         self._context.apply_policies()
-        response = self._model.invoke(self._short_term_memory.get_messages())
+        response = self._model.invoke(self._short_term_memory.get_messages(), self._tools)
         self._context.update(response)
         return response
 
     def clone(self) -> AgentChat:
         return AgentChat(
-            self._system_prompt, self._project_instructions, self._tool_descriptions,
+            self._system_prompt, self._project_instructions, [tool.clone() for tool in self._tools],
             self._config.model_copy(deep = True), self._model.clone()
         )
