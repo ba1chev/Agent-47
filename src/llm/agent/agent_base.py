@@ -1,10 +1,15 @@
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar, Optional
 
+from pydantic import BaseModel
+
+from src.llm.tool.tool_base import ToolBase
 from src.llm.context.context import Context
 from src.llm.model.model_base import ModelBase
 from src.llm.agent.agent_config import AgentConfig
 from src.llm.context.context_window import ContextWindow
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_tool.message_tool import MessageTool
 from src.llm.memory.memory_factory.memory_factory import MemoryFactory
 from src.llm.message.message_system.message_system import MessageSystem
 from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
@@ -20,22 +25,21 @@ class AgentBase(ABC, Generic[
     TAgentInput, TAgentOutput
 ]):
     """Common base for every agent in the sandbox.
-    It builds the context of the agent from the system prompt, the project instructions and the tool descriptions.
+    It builds the context of the agent from the system prompt and the project instructions, and keeps the tools the agent may use.
     On top of the context it puts a context window, which the short term memory wraps.
-    It also opens a long term memory, where the agent can keep messages beyond the current conversation.
+    It runs the tool calls of the model and turns every result or error into a tool message, so the model can react to it.
     The model and everything the context was built from are kept, so subclasses can clone the agent without storing them again."""
 
     def __init__(self, system_prompt: MessageSystem, project_instructions: Optional[list[MessageSystem]],
-            tool_descriptions: Optional[list[MessageSystem]], config: AgentConfig, model: ModelBase) -> None:
+            tools: list[ToolBase], config: AgentConfig, model: ModelBase) -> None:
         memory_factory: MemoryFactory = MemoryFactory()
         self._system_prompt: MessageSystem = system_prompt
         self._project_instructions: Optional[list[MessageSystem]] = project_instructions
-        self._tool_descriptions: Optional[list[MessageSystem]] = tool_descriptions
+        self._tools: list[ToolBase] = tools
         self._config: AgentConfig = config
         self._model: ModelBase = model
         self._context: Context = Context(
-            system_prompt, project_instructions,
-            tool_descriptions, config.context
+            system_prompt, project_instructions, config.context
         )
         self._context_window: ContextWindow = ContextWindow(
             self._context, config.max_context_tokens
@@ -46,6 +50,19 @@ class AgentBase(ABC, Generic[
         self._long_term_memory: MemoryLongTermBase = memory_factory.create(
             MemoryTypeLongTerm.MEMORY_SQLITE, self._context_window
         )
+
+    def _execute_tools(self, response: MessageAI) -> list[MessageTool]:
+        tools = {tool.get_type().value: tool for tool in self._tools}
+        messages = list()
+        for call in response.tool_calls:
+            try:
+                tool = tools[call.name]
+                output = tool.execute(tool.get_input_type().model_validate(call.arguments))
+                content = output.model_dump_json() if isinstance(output, BaseModel) else str(output)
+                messages.append(MessageTool(tool_call_id = call.id, content = content))
+            except Exception as error:
+                messages.append(MessageTool(tool_call_id = call.id, content = f"{type(error).__name__}: {error}", is_error = True))
+        return messages
 
     @abstractmethod
     def invoke(self, input: TAgentInput) -> TAgentOutput:
