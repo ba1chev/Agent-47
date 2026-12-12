@@ -33,3 +33,6 @@ class ModelBedrockOpenAIGpt5_4(ModelBedrockOpenAIBase):
         if response.status != "completed":
             raise RuntimeError(f"OpenAI GPT-5.4 did not complete the response: {response.status} {response.incomplete_details}")
         return MessageAI(content = response.output_text)
+
+    def clone(self) -> ModelBedrockOpenAIGpt5_4:
+        return ModelBedrockOpenAIGpt5_4(self._config.model_copy(deep = True))
