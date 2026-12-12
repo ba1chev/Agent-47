@@ -5,6 +5,7 @@ from src.llm.context.context_failure.context_failure_policy.context_failure_poli
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_confusion.context_failure_policy_content_confusion import ContextFailurePolicyContentConfusion
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_poisoning.context_failure_policy_content_poisoning import ContextFailurePolicyContentPoisoning
 from src.llm.context.context_failure.context_failure_policy.context_failure_policy_content_distraction.context_failure_policy_content_distraction import ContextFailurePolicyContentDistraction
+from src.llm.context.context_failure.context_failure_detector.context_failure_detector_content_poisoning.context_failure_detector_content_poisoning import ContextFailureDetectorContentPoisoning
 from src.llm.context.context_failure.context_failure_detector.context_failure_detector_content_distraction.context_failure_detector_content_distraction import ContextFailureDetectorContentDistraction
 
 
@@ -23,6 +24,10 @@ class ContextConfig(BaseModel):
     )
     content_confusion_policy: Optional[ContextFailurePolicyContentConfusion] = Field(
         description = "Policy for content confusion, when irrelevant content leads the model to a worse answer. None means it is left as it is.",
+        default = None
+    )
+    content_poisoning_detector: Optional[ContextFailureDetectorContentPoisoning] = Field(
+        description = "Detector for content poisoning, it reports failed tool calls the AI has moved on from and AI messages that repeat in a loop. None means poisoning is not looked for.",
         default = None
     )
     content_poisoning_policy: Optional[ContextFailurePolicyContentPoisoning] = Field(
