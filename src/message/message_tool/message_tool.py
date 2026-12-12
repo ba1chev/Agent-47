@@ -23,3 +23,6 @@ class MessageTool(MessageBase):
         description = "True when the tool failed and the content describes the error.",
         default = False
     )
+
+    def clone(self) -> MessageTool:
+        return self.model_copy(deep = True)
