@@ -16,3 +16,6 @@ class ContextOperationRemove(ContextOperationBase):
 
     def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
         return [message for message in messages if message.id not in failure.message_ids]
+
+    def clone(self) -> ContextOperationRemove:
+        return ContextOperationRemove()
