@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from src.model.model_type import ModelType
-from src.model.model_base import ModelBase
+from src.llm.model.model_type import ModelType
+from src.llm.model.model_base import ModelBase
 
 
 class ModelFactoryBase(ABC):
