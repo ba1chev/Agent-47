@@ -16,3 +16,6 @@ class ContextFailureContentConfusion(ContextFailureBase):
         description = "Always ContextFailureType.CONTENT_CONFUSION.",
         default = ContextFailureType.CONTENT_CONFUSION
     )
+
+    def clone(self) -> ContextFailureContentConfusion:
+        return self.model_copy(deep = True)
