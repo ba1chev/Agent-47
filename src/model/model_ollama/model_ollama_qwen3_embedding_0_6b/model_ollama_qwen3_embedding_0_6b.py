@@ -1,11 +1,11 @@
 from langchain_ollama import OllamaEmbeddings
 
-from src.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.model.model_base import ModelBase
 from src.model.model_ollama.model_ollama_type import ModelTypeOllama
 from src.model.model_ollama.model_ollama_qwen3_embedding_0_6b.model_ollama_qwen3_embedding_0_6b_config import ModelOllamaQwen3Embedding0_6BConfig
 
 
-class ModelOllamaQwen3Embedding0_6B(ModelOllamaBase[str, list[float]]):
+class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
     """The qwen3-embedding:0.6b model running on a local Ollama server.
     It turns text into a vector of numbers instead of generating a reply.
     Texts with a similar meaning get vectors that are close to each other, which makes it useful for search and retrieval.
