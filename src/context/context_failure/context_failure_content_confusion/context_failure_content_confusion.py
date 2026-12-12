@@ -1,11 +1,18 @@
+from typing import Literal
+from pydantic import Field
+
+from src.context.context_failure.context_failure_type import ContextFailureType
 from src.context.context_failure.context_failure_base import ContextFailureBase
 
 
 class ContextFailureContentConfusion(ContextFailureBase):
     """The content confusion failure of a context.
     It happens when irrelevant content in the context leads the model to a worse answer.
-    This class describes the failure, while handling it is the job of its policy.
-    It is built by the failure factory from ContextFailureType.CONTENT_CONFUSION.
-    Its detection logic will be added here later."""
+    Its message ids point to the messages with irrelevant content.
+    It only describes the problem, while ContextFailurePolicyContentConfusion decides how to handle it.
+    It is built by the failure factory from ContextFailureType.CONTENT_CONFUSION."""
 
-    pass
+    type: Literal[ContextFailureType.CONTENT_CONFUSION] = Field(
+        description = "Always ContextFailureType.CONTENT_CONFUSION.",
+        default = ContextFailureType.CONTENT_CONFUSION
+    )
