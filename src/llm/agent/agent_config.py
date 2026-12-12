@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.context.context_config import ContextConfig
+from src.llm.context.context_config import ContextConfig
 
 
 class AgentConfig(BaseModel):
