@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from src.message.message_base import MessageBase
+from src.llm.message.message_base import MessageBase
 
 
 class MemoryBase(ABC):
