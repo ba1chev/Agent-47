@@ -1,7 +1,7 @@
-from src.model.model_base import ModelBase
-from src.model.model_config import ModelConfig
-from src.message.message_ai.message_ai import MessageAI
-from src.message.message_human.message_human import MessageHuman
+from src.llm.model.model_base import ModelBase
+from src.llm.model.model_config import ModelConfig
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_human.message_human import MessageHuman
 
 
 class ModelOllamaBase(ModelBase[
