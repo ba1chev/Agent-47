@@ -1,7 +1,7 @@
 from typing import Any
 from abc import ABC, abstractmethod
 
-from src.message.message_base import MessageBase
+from src.llm.message.message_base import MessageBase
 
 
 class MessageFactoryBase(ABC):
