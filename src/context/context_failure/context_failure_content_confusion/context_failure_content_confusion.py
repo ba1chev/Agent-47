@@ -1,0 +1,2 @@
+class ContextFailureContentConfusion:
+    pass
