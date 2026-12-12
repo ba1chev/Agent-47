@@ -9,3 +9,4 @@ class AgentType(Enum):
     The values are plain strings, so they read well in logs and in the chat form."""
 
     AGENT_CHAT = "chat"
+    AGENT_CODE = "code"
