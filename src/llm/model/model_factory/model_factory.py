@@ -1,10 +1,10 @@
-from src.model.model_type import ModelType
-from src.model.model_base import ModelBase
-from src.model.model_ollama.model_ollama_type import ModelTypeOllama
-from src.model.model_factory.model_factory_base import ModelFactoryBase
-from src.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
-from src.model.model_ollama.model_ollama_factory.model_ollama_factory import ModelOllamaFactory
-from src.model.model_bedrock.model_bedrock_factory.model_bedrock_factory import ModelBedrockFactory
+from src.llm.model.model_type import ModelType
+from src.llm.model.model_base import ModelBase
+from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.llm.model.model_factory.model_factory_base import ModelFactoryBase
+from src.llm.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
+from src.llm.model.model_ollama.model_ollama_factory.model_ollama_factory import ModelOllamaFactory
+from src.llm.model.model_bedrock.model_bedrock_factory.model_bedrock_factory import ModelBedrockFactory
 
 
 class ModelFactory(ModelFactoryBase):
