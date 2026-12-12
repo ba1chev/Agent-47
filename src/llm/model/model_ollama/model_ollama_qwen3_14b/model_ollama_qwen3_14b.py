@@ -1,10 +1,10 @@
 from langchain_ollama.chat_models import ChatOllama
 
-from src.message.message_ai.message_ai import MessageAI
-from src.message.message_human.message_human import MessageHuman
-from src.model.model_ollama.model_ollama_base import ModelOllamaBase
-from src.model.model_ollama.model_ollama_type import ModelTypeOllama
-from src.model.model_ollama.model_ollama_qwen3_14b.model_ollama_qwen3_14b_config import ModelOllamaQwen3_14BConfig
+from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.model.model_ollama.model_ollama_base import ModelOllamaBase
+from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.llm.model.model_ollama.model_ollama_qwen3_14b.model_ollama_qwen3_14b_config import ModelOllamaQwen3_14BConfig
 
 
 class ModelOllamaQwen3_14B(ModelOllamaBase):
