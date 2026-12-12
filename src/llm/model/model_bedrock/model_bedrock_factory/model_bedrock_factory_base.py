@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from src.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
-from src.model.model_bedrock.model_bedrock_base import ModelBedrockBase
+from src.llm.model.model_bedrock.model_bedrock_type import ModelTypeBedrock
+from src.llm.model.model_bedrock.model_bedrock_base import ModelBedrockBase
 
 
 class ModelBedrockFactoryBase(ABC):
