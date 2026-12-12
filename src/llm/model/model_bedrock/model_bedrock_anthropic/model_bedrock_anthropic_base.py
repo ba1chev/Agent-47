@@ -1,9 +1,10 @@
-from typing import Any
 from boto3 import Session
 from time import perf_counter
+from typing import Any, Optional
 from anthropic.types import Message
 from anthropic import AnthropicBedrockMantle, omit
 
+from src.llm.tool.tool_base import ToolBase
 from src.llm.model.model_config import ModelConfig
 from src.llm.message.message_base import MessageBase
 from src.llm.message.message_ai.message_ai import MessageAI
@@ -18,14 +19,14 @@ from src.llm.message.message_ai.message_ai_tool_call import MessageAIToolCall
 class ModelBedrockAnthropicBase(ModelBedrockBase):
     """Common base for every Anthropic Claude model served through AWS Bedrock.
     It implements the whole call through the Anthropic SDK and its dedicated Bedrock client.
-    System messages become the system prompt, and tool calls and results become tool use and tool result blocks.
+    System messages become the system prompt, tools become tool definitions, and tool calls and results become tool use and tool result blocks.
     A previous reply of Claude is sent back exactly as it was received, so thinking blocks keep their signatures.
     Their settings differ from other vendors, for example effort and prompt caching instead of sampling parameters."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
 
-    def invoke(self, input: list[MessageBase]) -> MessageAI:
+    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
         client = AnthropicBedrockMantle(
             aws_region = self._config.aws_region or Session().region_name
         )
@@ -37,6 +38,11 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
             output_config = {"effort": self._config.effort} if self._config.effort else omit,
             cache_control = {"type": "ephemeral"} if self._config.prompt_caching else omit,
             system = system or omit,
+            tools = [{
+                "name": tool.get_type().value,
+                "description": tool.get_description(),
+                "input_schema": tool.get_input_type().model_json_schema()
+            } for tool in tools] if tools else omit,
             messages = [self._to_anthropic(message) for message in input if not isinstance(message, MessageSystem)]
         ) as stream:
             response = stream.get_final_message()
