@@ -1,7 +1,7 @@
 from typing import Generic, TypeVar
 from abc import ABC, abstractmethod
 
-from src.model.model_config import ModelConfig
+from src.llm.model.model_config import ModelConfig
 
 TModelInput = TypeVar("TModelInput")
 TModelOutput = TypeVar("TModelOutput")
