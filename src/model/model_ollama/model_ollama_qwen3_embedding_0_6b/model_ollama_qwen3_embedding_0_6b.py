@@ -21,3 +21,6 @@ class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
             num_ctx = self._config.max_input_tokens,
             dimensions = self._config.dimensions
         ).embed_query(input)
+
+    def clone(self) -> ModelOllamaQwen3Embedding0_6B:
+        return ModelOllamaQwen3Embedding0_6B(self._config.model_copy(deep = True))
