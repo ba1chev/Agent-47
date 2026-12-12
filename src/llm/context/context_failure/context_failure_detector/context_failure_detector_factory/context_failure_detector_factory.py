@@ -1,6 +1,7 @@
 from src.llm.context.context_failure.context_failure_detector.context_failure_detector_type import ContextFailureDetectorType
 from src.llm.context.context_failure.context_failure_detector.context_failure_detector_base import ContextFailureDetectorBase
 from src.llm.context.context_failure.context_failure_detector.context_failure_detector_factory.context_failure_detector_factory_base import ContextFailureDetectorFactoryBase
+from src.llm.context.context_failure.context_failure_detector.context_failure_detector_content_poisoning.context_failure_detector_content_poisoning import ContextFailureDetectorContentPoisoning
 from src.llm.context.context_failure.context_failure_detector.context_failure_detector_content_distraction.context_failure_detector_content_distraction import ContextFailureDetectorContentDistraction
 
 
@@ -13,6 +14,8 @@ class ContextFailureDetectorFactory(ContextFailureDetectorFactoryBase):
 
     def create(self, type: ContextFailureDetectorType) -> ContextFailureDetectorBase:
         match type:
+            case ContextFailureDetectorType.CONTENT_POISONING:
+                return ContextFailureDetectorContentPoisoning()
             case ContextFailureDetectorType.CONTENT_DISTRACTION:
                 return ContextFailureDetectorContentDistraction()
             case _:
