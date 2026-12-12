@@ -1,5 +1,5 @@
 from enum import Enum
-from src.model.model_type import ModelType
+from src.llm.model.model_type import ModelType
 
 
 class ModelTypeBedrock(ModelType, Enum):
