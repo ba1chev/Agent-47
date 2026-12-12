@@ -1,7 +1,7 @@
-from src.message.message_base import MessageBase
-from src.context.context_failure.context_failure_base import ContextFailureBase
-from src.context.context_operation.context_operation_type import ContextOperationType
-from src.context.context_operation.context_operation_base import ContextOperationBase
+from src.llm.message.message_base import MessageBase
+from src.llm.context.context_failure.context_failure_base import ContextFailureBase
+from src.llm.context.context_operation.context_operation_type import ContextOperationType
+from src.llm.context.context_operation.context_operation_base import ContextOperationBase
 
 
 class ContextOperationRemove(ContextOperationBase):
