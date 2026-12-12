@@ -2,7 +2,9 @@ from src.memory.memory_type import MemoryType
 from src.memory.memory_base import MemoryBase
 from src.context.context_window import ContextWindow
 from src.memory.memory_factory.memory_factory_base import MemoryFactoryBase
+from src.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
 from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.memory.memory_long_term.memory_long_term_factory.memory_long_term_factory import MemoryLongTermFactory
 from src.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory import MemoryShortTermFactory
 
 
@@ -17,5 +19,7 @@ class MemoryFactory(MemoryFactoryBase):
         match type:
             case MemoryTypeShortTerm():
                 return MemoryShortTermFactory().create(type, context_window)
+            case MemoryTypeLongTerm():
+                return MemoryLongTermFactory().create(type)
             case _:
                 raise ValueError(f"Unsupported memory type: {type}")
