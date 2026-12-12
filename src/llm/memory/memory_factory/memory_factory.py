@@ -1,11 +1,11 @@
-from src.memory.memory_type import MemoryType
-from src.memory.memory_base import MemoryBase
-from src.context.context_window import ContextWindow
-from src.memory.memory_factory.memory_factory_base import MemoryFactoryBase
-from src.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
-from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
-from src.memory.memory_long_term.memory_long_term_factory.memory_long_term_factory import MemoryLongTermFactory
-from src.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory import MemoryShortTermFactory
+from src.llm.memory.memory_type import MemoryType
+from src.llm.memory.memory_base import MemoryBase
+from src.llm.context.context_window import ContextWindow
+from src.llm.memory.memory_factory.memory_factory_base import MemoryFactoryBase
+from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
+from src.llm.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.llm.memory.memory_long_term.memory_long_term_factory.memory_long_term_factory import MemoryLongTermFactory
+from src.llm.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory import MemoryShortTermFactory
 
 
 class MemoryFactory(MemoryFactoryBase):
