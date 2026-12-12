@@ -22,3 +22,7 @@ class ModelBase(ABC, Generic[
     @abstractmethod
     def invoke(self, input: TModelInput) -> TModelOutput:
         raise NotImplementedError("Must be implemented")
+
+    @abstractmethod
+    def clone(self) -> ModelBase:
+        raise NotImplementedError("Must be implemented")
