@@ -1,0 +1,2 @@
+class ContextFailureContentClash:
+    pass
