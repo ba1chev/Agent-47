@@ -1,0 +1,2 @@
+class ContextOperationBase:
+    pass
