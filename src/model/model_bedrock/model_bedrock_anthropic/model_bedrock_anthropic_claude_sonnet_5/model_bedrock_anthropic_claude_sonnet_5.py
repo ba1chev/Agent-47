@@ -33,3 +33,6 @@ class ModelBedrockAnthropicClaudeSonnet5(ModelBedrockAnthropicBase):
         if response.stop_reason == "refusal":
             raise RuntimeError(f"Claude Sonnet 5 declined the request: {response.stop_details}")
         return MessageAI(content = "".join(block.text for block in response.content if block.type == "text"))
+
+    def clone(self) -> ModelBedrockAnthropicClaudeSonnet5:
+        return ModelBedrockAnthropicClaudeSonnet5(self._config.model_copy(deep = True))
