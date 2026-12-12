@@ -8,7 +8,7 @@ class MemoryShortTermContextWindow(MemoryShortTermBase):
     The agent remembers exactly what fits into the window, nothing more and nothing less.
     All the work, from keeping the fixed messages to dropping the oldest history, is done by the window.
     A clone shares the same window, because the window only reads the context and keeps no state of its own.
-    It is built by the short term factory from MemoryTypeShortTerm.CONTEXT_WINDOW."""
+    It is built by the short term factory from MemoryTypeShortTerm.MEMORY_CONTEXT_WINDOW."""
 
     def __init__(self, context_window: ContextWindow) -> None:
         self._context_window: ContextWindow = context_window
