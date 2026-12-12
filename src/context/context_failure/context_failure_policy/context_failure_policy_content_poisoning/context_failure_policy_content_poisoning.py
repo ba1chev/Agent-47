@@ -1,0 +1,2 @@
+class ContextFailurePolicyContentPoisoning:
+    pass
