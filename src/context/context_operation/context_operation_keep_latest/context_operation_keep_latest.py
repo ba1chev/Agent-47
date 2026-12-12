@@ -17,3 +17,6 @@ class ContextOperationKeepLatest(ContextOperationBase):
     def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
         ids = [message.id for message in messages if message.id in failure.message_ids]
         return [message for message in messages if message.id not in ids[:-1]]
+
+    def clone(self) -> ContextOperationKeepLatest:
+        return ContextOperationKeepLatest()
