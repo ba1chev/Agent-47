@@ -27,3 +27,6 @@ class ModelOllamaQwen3_5_4B(ModelOllamaBase):
             num_ctx = self._config.max_input_tokens
         ).invoke(input.content)
         return MessageAI(content = response.content)
+
+    def clone(self) -> ModelOllamaQwen3_5_4B:
+        return ModelOllamaQwen3_5_4B(self._config.model_copy(deep = True))
