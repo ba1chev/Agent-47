@@ -1,8 +1,8 @@
 from langchain_ollama import OllamaEmbeddings
 
-from src.model.model_base import ModelBase
-from src.model.model_ollama.model_ollama_type import ModelTypeOllama
-from src.model.model_ollama.model_ollama_qwen3_embedding_0_6b.model_ollama_qwen3_embedding_0_6b_config import ModelOllamaQwen3Embedding0_6BConfig
+from src.llm.model.model_base import ModelBase
+from src.llm.model.model_ollama.model_ollama_type import ModelTypeOllama
+from src.llm.model.model_ollama.model_ollama_qwen3_embedding_0_6b.model_ollama_qwen3_embedding_0_6b_config import ModelOllamaQwen3Embedding0_6BConfig
 
 
 class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
