@@ -34,5 +34,11 @@ class Context:
         self._message_history = messages
         return changed
 
+    def get_fixed_messages(self) -> list[MessageBase]:
+        return [self._system_prompt, *self._project_instructions, *self._tool_descriptions]
+
+    def get_history(self) -> list[MessageBase]:
+        return list(self._message_history)
+
     def get_messages(self) -> list[MessageBase]:
-        return [self._system_prompt, *self._project_instructions, *self._tool_descriptions, *self._message_history]
+        return self.get_fixed_messages() + self.get_history()
