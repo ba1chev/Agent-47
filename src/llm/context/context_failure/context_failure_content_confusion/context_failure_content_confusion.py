@@ -1,8 +1,8 @@
 from typing import Literal
 from pydantic import Field
 
-from src.context.context_failure.context_failure_type import ContextFailureType
-from src.context.context_failure.context_failure_base import ContextFailureBase
+from src.llm.context.context_failure.context_failure_type import ContextFailureType
+from src.llm.context.context_failure.context_failure_base import ContextFailureBase
 
 
 class ContextFailureContentConfusion(ContextFailureBase):
