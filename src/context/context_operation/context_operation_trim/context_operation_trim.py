@@ -1,0 +1,21 @@
+from src.message.message_base import MessageBase
+from src.context.context_failure.context_failure_base import ContextFailureBase
+from src.context.context_operation.context_operation_type import ContextOperationType
+from src.context.context_operation.context_operation_base import ContextOperationBase
+
+
+class ContextOperationTrim(ContextOperationBase):
+    """Keeps only the most recent messages and drops the older ones.
+    It suits distraction, where the context has grown so long that the model loses the task.
+    The number of messages to keep is passed to its constructor as max_messages.
+    It does not look at the failure, it only looks at the length of the conversation.
+    It is built by the operation factory from ContextOperationType.TRIM."""
+
+    def __init__(self, max_messages: int = 20) -> None:
+        self._max_messages: int = max_messages
+
+    def get_type(self) -> ContextOperationType:
+        return ContextOperationType.TRIM
+
+    def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
+        return messages[max(len(messages) - self._max_messages, 0):]
