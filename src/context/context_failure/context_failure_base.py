@@ -1,4 +1,4 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 from pydantic import BaseModel, Field
 
 from src.context.context_failure.context_failure_type import ContextFailureType
@@ -22,3 +22,7 @@ class ContextFailureBase(ABC, BaseModel):
         description = "Short explanation of what is wrong, useful in logs and for the policy that handles it.",
         default = ""
     )
+
+    @abstractmethod
+    def clone(self) -> ContextFailureBase:
+        raise NotImplementedError("Must be implemented")
