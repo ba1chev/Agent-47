@@ -1,15 +1,8 @@
-from typing import TypeVar
-
 from src.model.model_config import ModelConfig
 from src.model.model_bedrock.model_bedrock_base import ModelBedrockBase
 
-TModelBedrockAnthropicInput = TypeVar("TModelBedrockAnthropicInput")
-TModelBedrockAnthropicOutput = TypeVar("TModelBedrockAnthropicOutput")
 
-
-class ModelBedrockAnthropicBase(ModelBedrockBase[
-    TModelBedrockAnthropicInput, TModelBedrockAnthropicOutput
-]):
+class ModelBedrockAnthropicBase(ModelBedrockBase):
     """Common base for every Anthropic Claude model served through AWS Bedrock.
     It groups the Claude models so the Anthropic factory can return any of them under one type.
     Claude models are called through the Anthropic SDK and its dedicated Bedrock client.
