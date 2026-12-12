@@ -2,6 +2,8 @@ from typing import Literal
 from pydantic import Field
 
 from src.context.context_failure.context_failure_type import ContextFailureType
+from src.context.context_operation.context_operation_base import ContextOperationBase
+from src.context.context_operation.context_operation_remove.context_operation_remove import ContextOperationRemove
 from src.context.context_failure.context_failure_policy.context_failure_policy_type import ContextFailurePolicyType
 from src.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
 
@@ -9,7 +11,7 @@ from src.context.context_failure.context_failure_policy.context_failure_policy_b
 class ContextFailurePolicyContentConfusion(ContextFailurePolicyBase):
     """The policy that handles the content confusion failure of a context.
     That failure happens when irrelevant content in the context leads the model to a worse answer.
-    The policy decides how the context changes once such a failure is found.
+    By default it removes the irrelevant messages through ContextOperationRemove.
     It can only be paired with ContextFailureContentConfusion, because its failure type is fixed.
     It is built by the policy factory from ContextFailurePolicyType.CONTENT_CONFUSION."""
 
@@ -20,4 +22,8 @@ class ContextFailurePolicyContentConfusion(ContextFailurePolicyBase):
     failure_type: Literal[ContextFailureType.CONTENT_CONFUSION] = Field(
         description = "Always ContextFailureType.CONTENT_CONFUSION.",
         default = ContextFailureType.CONTENT_CONFUSION
+    )
+    operations: list[ContextOperationBase] = Field(
+        description = "Operations that run in order when the failure is found. By default ContextOperationRemove.",
+        default_factory = lambda: [ContextOperationRemove()]
     )
