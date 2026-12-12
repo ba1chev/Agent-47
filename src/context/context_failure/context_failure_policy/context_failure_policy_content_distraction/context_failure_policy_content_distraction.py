@@ -27,3 +27,6 @@ class ContextFailurePolicyContentDistraction(ContextFailurePolicyBase):
         description = "Operations that run in order when the failure is found. By default ContextOperationTrim.",
         default_factory = lambda: [ContextOperationTrim()]
     )
+
+    def clone(self) -> ContextFailurePolicyContentDistraction:
+        return self.model_copy(deep = True)
