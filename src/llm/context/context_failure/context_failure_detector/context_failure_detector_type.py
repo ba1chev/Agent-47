@@ -8,4 +8,5 @@ class ContextFailureDetectorType(Enum):
     Alternative detectors for the same failure can be added later as new members.
     The values are plain strings, so they read well in logs and saved settings."""
 
+    CONTENT_POISONING = "content_poisoning"
     CONTENT_DISTRACTION = "content_distraction"
