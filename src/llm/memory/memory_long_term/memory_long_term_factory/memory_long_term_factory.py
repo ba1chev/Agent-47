@@ -1,7 +1,7 @@
-from src.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
-from src.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
-from src.memory.memory_long_term.memory_long_term_sqlite.memory_long_term_sqlite import MemoryLongTermSQLite
-from src.memory.memory_long_term.memory_long_term_factory.memory_long_term_factory_base import MemoryLongTermFactoryBase
+from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
+from src.llm.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
+from src.llm.memory.memory_long_term.memory_long_term_sqlite.memory_long_term_sqlite import MemoryLongTermSQLite
+from src.llm.memory.memory_long_term.memory_long_term_factory.memory_long_term_factory_base import MemoryLongTermFactoryBase
 
 
 class MemoryLongTermFactory(MemoryLongTermFactoryBase):
