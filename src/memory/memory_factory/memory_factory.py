@@ -1,0 +1,21 @@
+from src.memory.memory_type import MemoryType
+from src.memory.memory_base import MemoryBase
+from src.context.context_window import ContextWindow
+from src.memory.memory_factory.memory_factory_base import MemoryFactoryBase
+from src.memory.memory_short_term.memory_short_term_type import MemoryTypeShortTerm
+from src.memory.memory_short_term.memory_short_term_factory.memory_short_term_factory import MemoryShortTermFactory
+
+
+class MemoryFactory(MemoryFactoryBase):
+    """Top level factory and the single entry point for creating any memory in the sandbox.
+    It does not build memories itself but hands the request to the factory of the right kind.
+    The kind is recognised by the enum subclass that the requested type belongs to.
+    Supporting a new kind of memory means adding a case here that delegates to its factory.
+    An unknown type raises an error instead of silently returning nothing."""
+
+    def create(self, type: MemoryType, context_window: ContextWindow) -> MemoryBase:
+        match type:
+            case MemoryTypeShortTerm():
+                return MemoryShortTermFactory().create(type, context_window)
+            case _:
+                raise ValueError(f"Unsupported memory type: {type}")
