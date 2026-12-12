@@ -1,9 +1,10 @@
-from typing import Any
 from time import perf_counter
 from json import dumps, loads
 from openai import OpenAI, omit
+from typing import Any, Optional
 from aws_bedrock_token_generator import provide_token
 
+from src.llm.tool.tool_base import ToolBase
 from src.llm.model.model_config import ModelConfig
 from src.llm.message.message_base import MessageBase
 from src.llm.message.message_ai.message_ai import MessageAI
@@ -18,14 +19,14 @@ from src.llm.message.message_ai.message_ai_tool_call import MessageAIToolCall
 class ModelBedrockOpenAIBase(ModelBedrockBase):
     """Common base for every OpenAI model served through AWS Bedrock.
     It implements the whole call through the OpenAI SDK with the Responses API on the OpenAI compatible endpoint of Bedrock.
-    System messages become the instructions, and tool calls and results become function call items.
+    System messages become the instructions, tools become function tools, and tool calls and results become function call items.
     A short lived Bedrock token is generated from the AWS credentials on every call, so no API key is stored.
     Their settings differ from other vendors, for example reasoning effort instead of thinking effort."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
 
-    def invoke(self, input: list[MessageBase]) -> MessageAI:
+    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
         client = OpenAI(
             api_key = provide_token(region = self._config.aws_region),
             base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
@@ -37,6 +38,12 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
             max_output_tokens = self._config.max_output_tokens,
             reasoning = {"effort": self._config.reasoning_effort} if self._config.reasoning_effort else omit,
             instructions = instructions or omit,
+            tools = [{
+                "type": "function",
+                "name": tool.get_type().value,
+                "description": tool.get_description(),
+                "parameters": tool.get_input_type().model_json_schema()
+            } for tool in tools] if tools else omit,
             input = [item for message in input if not isinstance(message, MessageSystem) for item in self._to_openai(message)]
         ) as stream:
             response = stream.get_final_response()
