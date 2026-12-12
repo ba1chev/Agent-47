@@ -46,3 +46,6 @@ class MessageAI(MessageBase):
         default = None,
         exclude = True
     )
+
+    def clone(self) -> MessageAI:
+        return self.model_copy(deep = True)
