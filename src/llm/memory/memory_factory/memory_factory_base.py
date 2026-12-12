@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 
-from src.memory.memory_type import MemoryType
-from src.memory.memory_base import MemoryBase
-from src.context.context_window import ContextWindow
+from src.llm.memory.memory_type import MemoryType
+from src.llm.memory.memory_base import MemoryBase
+from src.llm.context.context_window import ContextWindow
 
 
 class MemoryFactoryBase(ABC):
