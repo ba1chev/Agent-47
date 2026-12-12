@@ -1,11 +1,23 @@
+from typing import Literal
+from pydantic import Field
+
+from src.context.context_failure.context_failure_type import ContextFailureType
+from src.context.context_failure.context_failure_policy.context_failure_policy_type import ContextFailurePolicyType
 from src.context.context_failure.context_failure_policy.context_failure_policy_base import ContextFailurePolicyBase
 
 
 class ContextFailurePolicyContentConfusion(ContextFailurePolicyBase):
     """The policy that handles the content confusion failure of a context.
     That failure happens when irrelevant content in the context leads the model to a worse answer.
-    The policy decides how the context is changed once the failure is detected.
-    It is built by the policy factory from ContextFailurePolicyType.CONTENT_CONFUSION.
-    Its handling logic will be added here later."""
+    The policy decides how the context changes once such a failure is found.
+    It can only be paired with ContextFailureContentConfusion, because its failure type is fixed.
+    It is built by the policy factory from ContextFailurePolicyType.CONTENT_CONFUSION."""
 
-    pass
+    type: Literal[ContextFailurePolicyType.CONTENT_CONFUSION] = Field(
+        description = "Always ContextFailurePolicyType.CONTENT_CONFUSION.",
+        default = ContextFailurePolicyType.CONTENT_CONFUSION
+    )
+    failure_type: Literal[ContextFailureType.CONTENT_CONFUSION] = Field(
+        description = "Always ContextFailureType.CONTENT_CONFUSION.",
+        default = ContextFailureType.CONTENT_CONFUSION
+    )
