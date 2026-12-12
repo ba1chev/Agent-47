@@ -1,17 +1,75 @@
+from time import perf_counter
+from langchain_ollama.chat_models import ChatOllama
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage, HumanMessage, SystemMessage
+
 from src.llm.model.model_base import ModelBase
 from src.llm.model.model_config import ModelConfig
+from src.llm.message.message_base import MessageBase
 from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.message.message_tool.message_tool import MessageTool
 from src.llm.message.message_human.message_human import MessageHuman
+from src.llm.message.message_ai.message_ai_usage import MessageAIUsage
+from src.llm.message.message_system.message_system import MessageSystem
+from src.llm.message.message_ai.message_ai_tool_call import MessageAIToolCall
 
 
 class ModelOllamaBase(ModelBase[
-    MessageHuman, MessageAI
+    list[MessageBase], MessageAI
 ]):
-    """Common base for every model that runs on a local Ollama server.
-    It groups the Ollama models so the Ollama factory can return any of them under one type.
-    The models must already be pulled into Ollama and the server must be running.
-    Every model takes a human message and returns an AI message.
-    Subclasses implement invoke and pass their own config to the Ollama client."""
+    """Common base for every chat model that runs on a local Ollama server.
+    It implements the whole call, so a concrete model only says which model it is and which config it uses.
+    The conversation is converted to LangChain messages, sent through ChatOllama and the reply is converted back.
+    A previous reply of an Ollama model is sent back in its original form, so nothing the model produced is lost.
+    The models must already be pulled into Ollama and the server must be running."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
+
+    def invoke(self, input: list[MessageBase]) -> MessageAI:
+        client = ChatOllama(
+            model = self.get_type().value,
+            temperature = self._config.temperature,
+            top_p = self._config.top_p,
+            top_k = self._config.top_k,
+            num_predict = self._config.max_output_tokens,
+            num_ctx = self._config.max_input_tokens
+        )
+        start = perf_counter()
+        response = client.invoke([self._to_ollama(message) for message in input])
+        usage = response.usage_metadata or dict()
+        return MessageAI(
+            content = response.content if isinstance(response.content, str) else "",
+            tool_calls = [MessageAIToolCall(id = call["id"] or "", name = call["name"], arguments = call["args"]) for call in response.tool_calls],
+            thinking = response.additional_kwargs.get("reasoning_content"),
+            model = self.get_type().value,
+            stop_reason = response.response_metadata.get("done_reason"),
+            usage = MessageAIUsage(
+                input_tokens = usage.get("input_tokens", 0),
+                output_tokens = usage.get("output_tokens", 0),
+                latency_ms = round((perf_counter() - start) * 1000)
+            ),
+            raw = response
+        )
+
+    @staticmethod
+    def _to_ollama(message: MessageBase) -> BaseMessage:
+        match message:
+            case MessageSystem():
+                return SystemMessage(content = message.content)
+            case MessageHuman():
+                return HumanMessage(content = message.content)
+            case MessageAI() if isinstance(message.raw, AIMessage):
+                return message.raw
+            case MessageAI():
+                return AIMessage(
+                    content = message.content,
+                    tool_calls = [{"id": call.id, "name": call.name, "args": call.arguments} for call in message.tool_calls]
+                )
+            case MessageTool():
+                return ToolMessage(
+                    content = message.content,
+                    tool_call_id = message.tool_call_id,
+                    status = "error" if message.is_error else "success"
+                )
+            case _:
+                raise ValueError(f"Unsupported message: {type(message).__name__}")
