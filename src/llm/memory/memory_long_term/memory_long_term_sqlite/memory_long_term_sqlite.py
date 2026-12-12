@@ -1,9 +1,9 @@
 from json import loads
 from sqlite3 import Connection, connect
 
-from src.message.message_base import MessageBase
-from src.message.message_factory.message_factory import MessageFactory
-from src.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
+from src.llm.message.message_base import MessageBase
+from src.llm.message.message_factory.message_factory import MessageFactory
+from src.llm.memory.memory_long_term.memory_long_term_base import MemoryLongTermBase
 
 
 class MemoryLongTermSQLite(MemoryLongTermBase):
