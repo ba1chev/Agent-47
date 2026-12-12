@@ -1,6 +1,6 @@
-from src.message.message_base import MessageBase
-from src.context.context_window import ContextWindow
-from src.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
+from src.llm.message.message_base import MessageBase
+from src.llm.context.context_window import ContextWindow
+from src.llm.memory.memory_short_term.memory_short_term_base import MemoryShortTermBase
 
 
 class MemoryShortTermContextWindow(MemoryShortTermBase):
