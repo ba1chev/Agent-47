@@ -1,19 +1,16 @@
-from typing import TypeVar
-
 from src.model.model_base import ModelBase
 from src.model.model_config import ModelConfig
-
-TModelOllamaInput = TypeVar("TModelOllamaInput")
-TModelOllamaOutput = TypeVar("TModelOllamaOutput")
+from src.message.message_ai.message_ai import MessageAI
+from src.message.message_human.message_human import MessageHuman
 
 
 class ModelOllamaBase(ModelBase[
-    TModelOllamaInput, TModelOllamaOutput
+    MessageHuman, MessageAI
 ]):
     """Common base for every model that runs on a local Ollama server.
     It groups the Ollama models so the Ollama factory can return any of them under one type.
     The models must already be pulled into Ollama and the server must be running.
-    Input and output types stay generic, so each concrete model decides what it accepts and returns.
+    Every model takes a human message and returns an AI message.
     Subclasses implement invoke and pass their own config to the Ollama client."""
 
     def __init__(self, config: ModelConfig) -> None:
