@@ -15,9 +15,12 @@ class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
     def __init__(self, config: ModelOllamaQwen3Embedding0_6BConfig) -> None:
         super().__init__(config)
 
+    def get_type(self) -> ModelTypeOllama:
+        return ModelTypeOllama.MODEL_QWEN_3_EMBEDDING_0_6B
+
     def invoke(self, input: str) -> list[float]:
         return OllamaEmbeddings(
-            model = ModelTypeOllama.MODEL_QWEN_3_EMBEDDING_0_6B.value,
+            model = self.get_type().value,
             num_ctx = self._config.max_input_tokens,
             dimensions = self._config.dimensions
         ).embed_query(input)
