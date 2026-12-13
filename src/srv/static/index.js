@@ -61,7 +61,7 @@ function renderSpan(span, depth) {
     expanded.has(span.id) ? expanded.delete(span.id) : expanded.add(span.id);
     renderTrace();
   });
-  element.append(row, node("div", "message", span.end_message ? `${span.start_message} → ${span.end_message}` : span.start_message));
+  element.append(row, node("div", "span-message", span.end_message ? `${span.start_message} → ${span.end_message}` : span.start_message));
   if (span.error) element.append(node("div", "span-error", span.error));
   if (expanded.has(span.id)) element.append(node("pre", "detail", JSON.stringify({ class: span.class_name, method: span.method, callers: span.callers, input: span.input, output: span.output }, null, 2)));
   return element;
