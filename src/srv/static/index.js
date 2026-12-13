@@ -20,6 +20,103 @@ function add(text, kind) {
   element.textContent = text;
   messages.append(element);
   messages.scrollTop = messages.scrollHeight;
+  return element;
+}
+
+function escape(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function inline(text) {
+  const codes = [];
+  return escape(text)
+    .replace(/`([^`]+)`/g, (_, code) => `\u0000${codes.push(code) - 1}\u0000`)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*(?!\s)([^*]+?)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/~~(.+?)~~/g, "<del>$1</del>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codes[index]}</code>`);
+}
+
+const blocks = {
+  fence: /^\s*```/,
+  heading: /^(#{1,6})\s+(.*)$/,
+  rule: /^\s*([-*_])(\s*\1){2,}\s*$/,
+  quote: /^\s*>/,
+  item: /^\s*([-*+]|\d+[.)])\s+(.*)$/,
+  divider: /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+};
+
+function cells(line) {
+  return line.trim().replace(/^\||\|$/g, "").split("|").map(cell => inline(cell.trim()));
+}
+
+function markdown(source) {
+  const lines = source.replace(/\r/g, "").split("\n");
+  const html = [];
+  let index = 0;
+  const starts = line => [blocks.fence, blocks.heading, blocks.rule, blocks.quote, blocks.item].some(pattern => pattern.test(line));
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index++;
+    } else if (blocks.fence.test(line)) {
+      const code = [];
+      while (++index < lines.length && !blocks.fence.test(lines[index])) code.push(lines[index]);
+      index++;
+      html.push(`<pre><code>${escape(code.join("\n"))}</code></pre>`);
+    } else if (blocks.heading.test(line)) {
+      const [, hashes, text] = line.match(blocks.heading);
+      html.push(`<h${hashes.length}>${inline(text)}</h${hashes.length}>`);
+      index++;
+    } else if (blocks.rule.test(line)) {
+      html.push("<hr>");
+      index++;
+    } else if (blocks.quote.test(line)) {
+      const quote = [];
+      while (index < lines.length && blocks.quote.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
+      html.push(`<blockquote>${markdown(quote.join("\n"))}</blockquote>`);
+    } else if (blocks.item.test(line)) {
+      const ordered = /\d/.test(line.match(blocks.item)[1]);
+      const first = parseInt(line.match(blocks.item)[1], 10);
+      const items = [];
+      while (index < lines.length) {
+        const match = lines[index].match(blocks.item);
+        const next = lines.slice(index).find(other => other.trim());
+        if (match && /\d/.test(match[1]) === ordered) items.push(match[2]);
+        else if (!lines[index].trim() && next?.match(blocks.item) && /\d/.test(next.match(blocks.item)[1]) === ordered) items.push(null);
+        else if (lines[index].trim() && /^\s{2,}/.test(lines[index]) && items.length) items[items.length - 1] += " " + lines[index].trim();
+        else break;
+        index++;
+      }
+      const tag = ordered ? "ol" : "ul";
+      const start = ordered && first !== 1 ? ` start="${first}"` : "";
+      html.push(`<${tag}${start}>${items.filter(item => item !== null).map(item => `<li>${inline(item)}</li>`).join("")}</${tag}>`);
+    } else if (line.includes("|") && blocks.divider.test(lines[index + 1] ?? "")) {
+      const head = cells(line);
+      const rows = [];
+      index += 2;
+      while (index < lines.length && lines[index].includes("|") && lines[index].trim()) rows.push(cells(lines[index++]));
+      html.push(`<table><thead><tr>${head.map(cell => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+    } else {
+      const paragraph = [];
+      while (index < lines.length && lines[index].trim() && !starts(lines[index]) && !(paragraph.length && blocks.divider.test(lines[index]))) paragraph.push(lines[index++]);
+      html.push(`<p>${paragraph.map(inline).join("<br>")}</p>`);
+    }
+  }
+  return html.join("");
+}
+
+function show(bubble, text) {
+  const atBottom = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 40;
+  bubble.classList.remove("pending");
+  bubble.innerHTML = markdown(text);
+  if (atBottom) messages.scrollTop = messages.scrollHeight;
+}
+
+function fail(bubble, text) {
+  if (bubble.classList.contains("pending")) bubble.remove();
+  add(text, "error");
 }
 
 function reset() {
@@ -115,6 +212,7 @@ async function submit(event) {
   const text = input.value.trim();
   if (!text || send.disabled) return;
   add(text, "human");
+  const bubble = add("", "ai pending");
   input.value = "";
   send.disabled = true;
   watch(true);
@@ -124,10 +222,22 @@ async function submit(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ conversation_id: conversationId, agent: agent.value, model: model.value, message: text })
     });
-    const data = await response.json();
-    response.ok ? add(data.reply, "ai") : add(data.detail, "error");
+    if (!response.ok) throw new Error((await response.json()).detail);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    let reply = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop();
+      for (const event of lines.filter(Boolean).map(line => JSON.parse(line))) {
+        if (event.type === "error") fail(bubble, event.text);
+        else show(bubble, reply = event.type === "text" ? reply + event.text : event.text);
+      }
+    }
   } catch (error) {
-    add(String(error), "error");
+    fail(bubble, error.message);
   }
   watch(false);
   send.disabled = false;
