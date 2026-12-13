@@ -33,7 +33,7 @@ class AgentBase(ABC, Generic[
     On top of the context it puts a context window, which the short term memory wraps.
     It runs the tool calls of the model and turns every result or error into a tool message, so the model can react to it.
     The model and everything the context was built from are kept, so subclasses can clone the agent without storing them again.
-    Its trace records the creation and every tool call, subclasses add their own steps, and get_traces returns it with the trace of its model for the trace manager."""
+    Its trace records the creation and every tool call, subclasses add their own steps, and get_traces returns it with the traces of its model and tools for the trace manager."""
 
     def __init__(self, system_prompt: MessageSystem, project_instructions: Optional[list[MessageSystem]],
             tools: list[ToolBase], config: AgentConfig, model: ModelBase) -> None:
@@ -63,7 +63,7 @@ class AgentBase(ABC, Generic[
         self._trace.end("create")
 
     def get_traces(self) -> list[TraceBase]:
-        return [self._trace, self._model.get_trace()]
+        return [self._trace, self._model.get_trace(), *[tool.get_trace() for tool in self._tools]]
 
     def _execute_tools(self, response: MessageAI) -> list[MessageTool]:
         tools = {tool.get_type().value: tool for tool in self._tools}
@@ -77,6 +77,7 @@ class AgentBase(ABC, Generic[
                 messages.append(MessageTool(tool_call_id = call.id, content = content))
             except Exception as error:
                 messages.append(MessageTool(tool_call_id = call.id, content = f"{type(error).__name__}: {error}", is_error = True))
+                self._trace.fail("tool", error, message = messages[-1])
             self._trace.end("tool", message = messages[-1])
         return messages
 
