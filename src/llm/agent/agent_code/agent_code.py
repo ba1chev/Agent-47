@@ -11,15 +11,19 @@ class AgentCode(AgentBase[MessageHuman, MessageAI]):
     The number of model calls in one turn is limited by the config, so the agent cannot loop forever."""
 
     def invoke(self, input: MessageHuman) -> MessageAI:
+        self._trace.start("invoke", input = input)
         self._context.update(input)
-        for _ in range(self._config.max_tool_rounds):
+        for round in range(1, self._config.max_tool_rounds + 1):
+            self._trace.start("round", round = round)
             self._context.apply_policies()
             response = self._model.invoke(self._short_term_memory.get_messages(), self._tools)
             self._context.update(response)
             if not response.tool_calls:
+                self._trace.end("invoke", output = response)
                 return response
             for message in self._execute_tools(response):
                 self._context.update(message)
+            self._trace.end("round", response = response)
         raise RuntimeError(f"The agent stopped after {self._config.max_tool_rounds} model calls without a final answer.")
 
     def clone(self) -> AgentCode:
