@@ -11,12 +11,12 @@ class AgentChat(AgentBase[MessageHuman, MessageAI]):
     It makes a single model call per message and runs no tools, which makes it a baseline for other strategies."""
 
     def invoke(self, input: MessageHuman) -> MessageAI:
-        self._trace.start("invoke", input = input)
+        self._trace.start("Answering the message", input = input)
         self._context.update(input)
         self._context.apply_policies()
         response = self._model.invoke(self._short_term_memory.get_messages(), self._tools)
         self._context.update(response)
-        self._trace.end("invoke", output = response)
+        self._trace.end("The answer is ready", output = response)
         return response
 
     def clone(self) -> AgentChat:
