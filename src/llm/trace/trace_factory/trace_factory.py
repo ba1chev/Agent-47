@@ -1,5 +1,6 @@
 from src.llm.trace.trace_type import TraceType
 from src.llm.trace.trace_base import TraceBase
+from src.llm.trace.trace_tool.trace_tool import TraceTool
 from src.llm.trace.trace_agent.trace_agent import TraceAgent
 from src.llm.trace.trace_model.trace_model import TraceModel
 from src.llm.trace.trace_factory.trace_factory_base import TraceFactoryBase
@@ -18,5 +19,7 @@ class TraceFactory(TraceFactoryBase):
                 return TraceAgent()
             case TraceType.TRACE_MODEL:
                 return TraceModel()
+            case TraceType.TRACE_TOOL:
+                return TraceTool()
             case _:
                 raise ValueError(f"Unsupported trace type: {type}")
