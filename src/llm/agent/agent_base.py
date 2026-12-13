@@ -5,11 +5,15 @@ from pydantic import BaseModel
 
 from src.llm.tool.tool_base import ToolBase
 from src.llm.context.context import Context
+from src.llm.trace.trace_type import TraceType
+from src.llm.trace.trace_base import TraceBase
 from src.llm.model.model_base import ModelBase
 from src.llm.agent.agent_config import AgentConfig
 from src.llm.context.context_window import ContextWindow
 from src.llm.message.message_ai.message_ai import MessageAI
+from src.llm.trace.trace_agent.trace_agent import TraceAgent
 from src.llm.message.message_tool.message_tool import MessageTool
+from src.llm.trace.trace_factory.trace_factory import TraceFactory
 from src.llm.memory.memory_factory.memory_factory import MemoryFactory
 from src.llm.message.message_system.message_system import MessageSystem
 from src.llm.memory.memory_long_term.memory_long_term_type import MemoryTypeLongTerm
@@ -28,10 +32,16 @@ class AgentBase(ABC, Generic[
     It builds the context of the agent from the system prompt and the project instructions, and keeps the tools the agent may use.
     On top of the context it puts a context window, which the short term memory wraps.
     It runs the tool calls of the model and turns every result or error into a tool message, so the model can react to it.
-    The model and everything the context was built from are kept, so subclasses can clone the agent without storing them again."""
+    The model and everything the context was built from are kept, so subclasses can clone the agent without storing them again.
+    Its trace records the creation and every tool call, subclasses add their own steps, and get_traces returns it with the trace of its model for the trace manager."""
 
     def __init__(self, system_prompt: MessageSystem, project_instructions: Optional[list[MessageSystem]],
             tools: list[ToolBase], config: AgentConfig, model: ModelBase) -> None:
+        self._trace: TraceAgent = TraceFactory().create(TraceType.TRACE_AGENT)
+        self._trace.start(
+            "create", agent = self, system_prompt = system_prompt, project_instructions = project_instructions,
+            tools = tools, config = config, model = model
+        )
         memory_factory: MemoryFactory = MemoryFactory()
         self._system_prompt: MessageSystem = system_prompt
         self._project_instructions: Optional[list[MessageSystem]] = project_instructions
@@ -50,11 +60,16 @@ class AgentBase(ABC, Generic[
         self._long_term_memory: MemoryLongTermBase = memory_factory.create(
             MemoryTypeLongTerm.MEMORY_SQLITE, self._context_window
         )
+        self._trace.end("create")
+
+    def get_traces(self) -> list[TraceBase]:
+        return [self._trace, self._model.get_trace()]
 
     def _execute_tools(self, response: MessageAI) -> list[MessageTool]:
         tools = {tool.get_type().value: tool for tool in self._tools}
         messages = list()
         for call in response.tool_calls:
+            self._trace.start("tool", call = call)
             try:
                 tool = tools[call.name]
                 output = tool.execute(tool.get_input_type().model_validate(call.arguments))
@@ -62,6 +77,7 @@ class AgentBase(ABC, Generic[
                 messages.append(MessageTool(tool_call_id = call.id, content = content))
             except Exception as error:
                 messages.append(MessageTool(tool_call_id = call.id, content = f"{type(error).__name__}: {error}", is_error = True))
+            self._trace.end("tool", message = messages[-1])
         return messages
 
     @abstractmethod
