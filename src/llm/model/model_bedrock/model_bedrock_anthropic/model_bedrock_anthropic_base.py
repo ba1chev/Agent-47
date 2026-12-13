@@ -1,7 +1,7 @@
 from boto3 import Session
 from time import perf_counter
-from typing import Any, Optional
 from anthropic.types import Message
+from typing import Any, Callable, Optional
 from anthropic import AnthropicBedrock, omit
 
 from src.llm.tool.tool_base import ToolBase
@@ -21,13 +21,15 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
     It implements the whole call through the Anthropic SDK and its dedicated Bedrock client.
     System messages become the system prompt, tools become tool definitions, and tool calls and results become tool use and tool result blocks.
     A previous reply of Claude is sent back exactly as it was received, so thinking blocks keep their signatures.
+    The reply is always streamed, and every piece of text goes to on_text before the final message is converted.
     Their settings differ from other vendors, for example effort and prompt caching instead of sampling parameters."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
 
-    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
-        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config)
+    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None,
+            on_text: Optional[Callable[[str], None]] = None) -> MessageAI:
+        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config, streaming = on_text is not None)
         client = AnthropicBedrock(
             aws_region = self._config.aws_region or Session().region_name
         )
@@ -46,6 +48,9 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
             } for tool in tools] if tools else omit,
             messages = [self._to_anthropic(message) for message in input if not isinstance(message, MessageSystem)]
         ) as stream:
+            for text in stream.text_stream:
+                if on_text is not None:
+                    on_text(text)
             response = stream.get_final_message()
         if response.stop_reason == "refusal":
             raise RuntimeError(f"{self.get_type().value} declined the request: {response.stop_details}")
