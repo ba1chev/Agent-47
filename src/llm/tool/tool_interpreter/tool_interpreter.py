@@ -39,7 +39,7 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
         return ToolInterpreterInput
 
     def execute(self, input: ToolInterpreterInput) -> ToolInterpreterOutput:
-        self._trace.start("execute", input = input, config = self._config)
+        self._trace.start(f"Running the command: {input.command}", input = input, config = self._config)
         result = run(
             ["docker", "exec", self._get_container(), "timeout", "-s", "KILL", str(self._config.timeout_seconds), "sh", "-c", input.command],
             capture_output = True, text = True, errors = "replace", timeout = self._config.timeout_seconds + 10
@@ -50,7 +50,7 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
             exit_code = result.returncode,
             timed_out = result.returncode == 137
         )
-        self._trace.end("execute", output = output)
+        self._trace.end("The command timed out" if output.timed_out else f"The command exited with code {output.exit_code}", output = output)
         return output
 
     def stop(self) -> None:
@@ -66,7 +66,7 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
         if self._container is not None:
             return self._container
         name = f"agentb47-interpreter-{uuid4().hex[:12]}"
-        self._trace.start("sandbox", name = name, image = self._config.image)
+        self._trace.start(f"Starting the sandbox {name}", image = self._config.image)
         result = run([
             "docker", "run", "--detach", "--rm", "--name", name,
             "--network", "bridge" if self._config.network else "none",
@@ -81,5 +81,5 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
             raise RuntimeError(f"The sandbox could not be started: {result.stderr.strip()}")
         self._container = name
         self._finalizer = finalize(self, run, ["docker", "rm", "--force", name], stdout = DEVNULL, stderr = DEVNULL)
-        self._trace.end("sandbox")
+        self._trace.end("The sandbox is running")
         return name
