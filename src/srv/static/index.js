@@ -45,15 +45,9 @@ function duration(span) {
   return `${(span.duration_ms / 1000).toFixed(2)} s`;
 }
 
-function summary(data) {
-  return Object.entries(data).map(([key, value]) => {
-    if (value === null || value === "" || (Array.isArray(value) && !value.length)) return null;
-    if (typeof value !== "object") return `${key} ${value}`;
-    if (Array.isArray(value)) return value.every(item => typeof item !== "object") ? `${key} ${value.join(", ")}` : `${key} [${value.length}]`;
-    if (typeof value.content === "string") return `${key} "${value.content}"`;
-    if (typeof value.name === "string") return `${key} ${value.name}`;
-    return null;
-  }).filter(Boolean).join(" · ");
+function source(span) {
+  const owner = span.method.split(".").slice(0, -1).join(".");
+  return span.class_name && span.class_name !== owner ? `${span.class_name} · ${span.method}` : span.method;
 }
 
 function renderSpan(span, depth) {
@@ -61,15 +55,15 @@ function renderSpan(span, depth) {
   const element = node("div", "span");
   element.style.setProperty("--depth", depth);
   const row = node("div", "row");
-  row.title = [span.start_message, span.end_message].filter(Boolean).join(" → ");
-  row.append(node("span", `dot ${stopped ? "error" : span.status}`), node("span", `kind ${span.trace_type}`, span.trace_type), node("span", "name", span.start_message), node("span", "summary", span.end_message ?? summary(span.input)), node("span", "time", stopped ? "stopped" : duration(span)));
+  row.title = [...span.callers, span.method].join(" → ");
+  row.append(node("span", `dot ${stopped ? "error" : span.status}`), node("span", `kind ${span.trace_type}`, span.trace_type), node("span", "name", source(span)), node("span", "caller", span.callers.length ? `← ${span.callers.at(-1)}` : ""), node("span", "time", stopped ? "stopped" : duration(span)));
   row.addEventListener("click", () => {
     expanded.has(span.id) ? expanded.delete(span.id) : expanded.add(span.id);
     renderTrace();
   });
-  element.append(row);
+  element.append(row, node("div", "message", span.end_message ? `${span.start_message} → ${span.end_message}` : span.start_message));
   if (span.error) element.append(node("div", "span-error", span.error));
-  if (expanded.has(span.id)) element.append(node("pre", "detail", JSON.stringify({ input: span.input, output: span.output }, null, 2)));
+  if (expanded.has(span.id)) element.append(node("pre", "detail", JSON.stringify({ class: span.class_name, method: span.method, callers: span.callers, input: span.input, output: span.output }, null, 2)));
   return element;
 }
 
