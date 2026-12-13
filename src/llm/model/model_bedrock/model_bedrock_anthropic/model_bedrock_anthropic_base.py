@@ -27,6 +27,7 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
+        self._trace.start("invoke", model = self.get_type(), messages = input, tools = tools, config = self._config)
         client = AnthropicBedrock(
             aws_region = self._config.aws_region or Session().region_name
         )
@@ -48,7 +49,7 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
             response = stream.get_final_message()
         if response.stop_reason == "refusal":
             raise RuntimeError(f"{self.get_type().value} declined the request: {response.stop_details}")
-        return MessageAI(
+        output = MessageAI(
             content = "".join(block.text for block in response.content if block.type == "text"),
             tool_calls = [MessageAIToolCall(id = block.id, name = block.name, arguments = block.input) for block in response.content if block.type == "tool_use"],
             thinking = "".join(block.thinking for block in response.content if block.type == "thinking") or None,
@@ -63,6 +64,8 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
             ),
             raw = response
         )
+        self._trace.end("invoke", output = output)
+        return output
 
     @staticmethod
     def _to_anthropic(message: MessageBase) -> dict[str, Any]:
