@@ -11,3 +11,5 @@ class TraceType(Enum):
     TRACE_AGENT = "agent"
     TRACE_MODEL = "model"
     TRACE_TOOL = "tool"
+    TRACE_CONTEXT = "context"
+    TRACE_MEMORY = "memory"
