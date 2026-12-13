@@ -18,7 +18,7 @@ form { display: flex; gap: 8px; padding: 16px 20px 20px; max-width: 760px; width
 textarea { flex: 1; resize: none; padding: 10px 12px; height: 46px; }
 form button { background: var(--fg); color: var(--bg); border-color: var(--fg); padding: 0 18px; }
 button:disabled { opacity: .5; cursor: default; }
-#trace { width: min(440px, 45vw); display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
+#trace { width: min(620px, 50vw); display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
 body.trace-hidden #trace { display: none; }
 .trace-header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
 .trace-header h2 { font-size: 13px; font-weight: 600; margin-right: auto; }
@@ -36,8 +36,9 @@ body.trace-hidden #trace { display: none; }
 .dot.running { background: var(--accent); animation: pulse 1s infinite; }
 .kind { padding: 0 5px; font-size: 10px; line-height: 15px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
 .kind.model { color: var(--accent); border-color: var(--accent); }
-.name { max-width: 65%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.caller { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.message { padding: 0 16px 3px 31px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
 .time { color: var(--muted); }
 .span-error { padding: 0 16px 4px 31px; color: var(--err); white-space: pre-wrap; word-break: break-word; }
 .detail { margin: 2px 16px 8px 31px; padding: 8px 10px; max-height: 360px; overflow: auto; background: var(--ai); border: 1px solid var(--line); border-radius: 8px; font: inherit; white-space: pre-wrap; word-break: break-word; }
