@@ -19,12 +19,14 @@ class ModelBase(ABC, Generic[
     Agents depend on this interface, so a provider can be swapped without changing agent logic.
     Input and output types are generic, so chat models take a conversation while embedding models take plain text.
     The tools passed to invoke are offered to the model, and models that cannot call tools ignore them.
-    Every model has its own trace, which records each call and is returned by get_trace.
+    Every model has its own trace, which records its creation and each call and is returned by get_trace.
     Subclasses say which model they are through get_type and implement invoke and clone."""
 
     def __init__(self, config: ModelConfig) -> None:
         self._config: ModelConfig = config
         self._trace: TraceModel = TraceFactory().create(TraceType.TRACE_MODEL)
+        self._trace.start(f"Creating the model {self.get_type().value}", config = config)
+        self._trace.end("The model is ready")
 
     def get_trace(self) -> TraceModel:
         return self._trace
