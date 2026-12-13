@@ -12,12 +12,21 @@
   <select id="agent"></select>
   <select id="model"></select>
   <button id="new" type="button">New chat</button>
+  <button id="toggle" type="button">Trace</button>
 </header>
-<main id="messages"><p class="empty">Pick a model and say something.</p></main>
-<form id="form">
-  <textarea id="input" placeholder="Message" autofocus></textarea>
-  <button id="send">Send</button>
-</form>
+<div id="layout">
+  <section id="chat">
+    <main id="messages"><p class="empty">Pick a model and say something.</p></main>
+    <form id="form">
+      <textarea id="input" placeholder="Message" autofocus></textarea>
+      <button id="send">Send</button>
+    </form>
+  </section>
+  <aside id="trace">
+    <div class="trace-header"><h2>Trace</h2><span id="live">idle</span></div>
+    <div id="spans"></div>
+  </aside>
+</div>
 <script src="/static/index.js"></script>
 </body>
 </html>
