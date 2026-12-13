@@ -39,7 +39,7 @@ class AgentBase(ABC, Generic[
             tools: list[ToolBase], config: AgentConfig, model: ModelBase) -> None:
         self._trace: TraceAgent = TraceFactory().create(TraceType.TRACE_AGENT)
         self._trace.start(
-            "create", agent = self, system_prompt = system_prompt, project_instructions = project_instructions,
+            "Creating the agent", agent = self, system_prompt = system_prompt, project_instructions = project_instructions,
             tools = tools, config = config, model = model
         )
         memory_factory: MemoryFactory = MemoryFactory()
@@ -60,7 +60,7 @@ class AgentBase(ABC, Generic[
         self._long_term_memory: MemoryLongTermBase = memory_factory.create(
             MemoryTypeLongTerm.MEMORY_SQLITE, self._context_window
         )
-        self._trace.end("create")
+        self._trace.end(f"The agent is ready to use {model.get_type().value} with the tools: {', '.join(tool.get_type().value for tool in tools) or 'none'}")
 
     def get_traces(self) -> list[TraceBase]:
         return [self._trace, self._model.get_trace(), *[tool.get_trace() for tool in self._tools]]
@@ -69,16 +69,16 @@ class AgentBase(ABC, Generic[
         tools = {tool.get_type().value: tool for tool in self._tools}
         messages = list()
         for call in response.tool_calls:
-            self._trace.start("tool", call = call)
+            self._trace.start(f"Calling the tool {call.name}", call = call)
             try:
                 tool = tools[call.name]
                 output = tool.execute(tool.get_input_type().model_validate(call.arguments))
                 content = output.model_dump_json() if isinstance(output, BaseModel) else str(output)
                 messages.append(MessageTool(tool_call_id = call.id, content = content))
+                self._trace.end(f"The tool {call.name} returned its result", message = messages[-1])
             except Exception as error:
                 messages.append(MessageTool(tool_call_id = call.id, content = f"{type(error).__name__}: {error}", is_error = True))
-                self._trace.fail("tool", error, message = messages[-1])
-            self._trace.end("tool", message = messages[-1])
+                self._trace.fail(error, message = messages[-1])
         return messages
 
     @abstractmethod
