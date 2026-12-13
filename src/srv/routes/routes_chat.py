@@ -4,7 +4,9 @@ from src.llm.model.model_type import ModelType
 from src.llm.agent.agent_type import AgentType
 from src.llm.agent.agent_base import AgentBase
 from src.srv.request.request_chat import RequestChat
+from src.llm.trace.trace_manager import TraceManager
 from src.srv.response.response_chat import ResponseChat
+from src.llm.trace.trace_span.trace_span import TraceSpan
 from src.llm.agent.agent_factory.agent_factory import AgentFactory
 from src.llm.model.model_factory.model_factory import ModelFactory
 from src.llm.message.message_human.message_human import MessageHuman
@@ -33,6 +35,12 @@ def get_models() -> list[str]:
 @router.get("/agents")
 def get_agents() -> list[str]:
     return [type.value for type in AgentType]
+
+
+@router.get("/traces/{conversation_id}")
+def get_traces(conversation_id: str) -> list[TraceSpan]:
+    agent = agents.get(conversation_id)
+    return TraceManager.manage(agent.get_traces()) if agent else list()
 
 
 @router.post("/chat")
