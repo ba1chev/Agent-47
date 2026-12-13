@@ -13,3 +13,4 @@ class TraceType(Enum):
     TRACE_TOOL = "tool"
     TRACE_CONTEXT = "context"
     TRACE_MEMORY = "memory"
+    TRACE_MESSAGE = "message"
