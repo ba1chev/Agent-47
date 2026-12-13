@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Optional
+from typing import Callable, Generic, TypeVar, Optional
 
 from pydantic import BaseModel
 
@@ -31,7 +31,7 @@ class AgentBase(ABC, Generic[
     """Common base for every agent in the sandbox.
     It builds the context of the agent from the system prompt and the project instructions, and keeps the tools the agent may use.
     On top of the context it puts a context window, which the short term memory wraps.
-    It runs the tool calls of the model and turns every result or error into a tool message, so the model can react to it.
+    It runs the tool calls of the model and turns every result or error into a tool message, and invoke passes on_text on to the model so replies can be streamed.
     The model and everything the context was built from are kept, so subclasses can clone the agent without storing them again.
     Its trace records the creation and every tool call, subclasses add their own steps, and get_traces returns it with the traces of its context, window, memories, model and tools for the trace manager."""
 
@@ -86,7 +86,7 @@ class AgentBase(ABC, Generic[
         return messages
 
     @abstractmethod
-    def invoke(self, input: TAgentInput) -> TAgentOutput:
+    def invoke(self, input: TAgentInput, on_text: Optional[Callable[[str], None]] = None) -> TAgentOutput:
         raise NotImplementedError("Must be implemented")
 
     @abstractmethod
