@@ -54,10 +54,13 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
         return output
 
     def stop(self) -> None:
+        container = self._container
+        self._trace.start(f"Stopping the sandbox {container}" if container else "Stopping the sandbox")
         if self._finalizer is not None:
             self._finalizer()
         self._container = None
         self._finalizer = None
+        self._trace.end("The sandbox is removed" if container else "No sandbox was running")
 
     def clone(self) -> ToolInterpreter:
         return ToolInterpreter(self._config.model_copy(deep = True))
