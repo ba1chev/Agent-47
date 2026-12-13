@@ -19,10 +19,12 @@ class ToolBase(ABC, Generic[
     The arguments chosen by the model are validated against that input model before execute is called.
     Execute only does the work and returns its result, turning the result or an error into a tool message is the job of the agent.
     The output type is generic, so a tool can return plain text or a structured result.
-    Every tool has its own trace, which records what it executes and is returned by get_trace."""
+    Every tool has its own trace, which records its creation and what it executes and is returned by get_trace."""
 
     def __init__(self) -> None:
         self._trace: TraceTool = TraceFactory().create(TraceType.TRACE_TOOL)
+        self._trace.start(f"Creating the tool {self.get_type().value}")
+        self._trace.end("The tool is ready")
 
     def get_trace(self) -> TraceTool:
         return self._trace
