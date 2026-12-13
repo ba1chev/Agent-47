@@ -11,10 +11,16 @@ class MemoryShortTermContextWindow(MemoryShortTermBase):
     It is built by the short term factory from MemoryTypeShortTerm.MEMORY_CONTEXT_WINDOW."""
 
     def __init__(self, context_window: ContextWindow) -> None:
+        super().__init__()
+        self._trace.start("Wrapping the context window as the short term memory")
         self._context_window: ContextWindow = context_window
+        self._trace.end("The short term memory is ready")
 
     def get_messages(self) -> list[MessageBase]:
-        return self._context_window.get_messages()
+        self._trace.start("Recalling the messages that fit into the context window")
+        messages = self._context_window.get_messages()
+        self._trace.end(f"Recalled {len(messages)} messages for the model")
+        return messages
 
     def clone(self) -> MemoryShortTermContextWindow:
         return MemoryShortTermContextWindow(self._context_window)
