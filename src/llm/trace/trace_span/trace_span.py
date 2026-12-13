@@ -9,7 +9,7 @@ from src.llm.trace.trace_span.trace_span_status import TraceSpanStatus
 
 class TraceSpan(BaseModel):
     """One step recorded by a trace, from the moment it starts until it ends.
-    It keeps the data given to start as its input and the data given to end as its output, as plain data that can be sent to a user interface as JSON.
+    It keeps the message and the data given to start and to end, as plain data that can be sent to a user interface as JSON.
     Its parent is the step that was open when it started, even when that step belongs to the trace of another hierarchy.
     Following the parents turns the spans of all traces into one tree, for example a model call inside the turn of an agent.
     A span is stored as soon as it starts, so the steps that are still running can be shown before they end."""
@@ -28,8 +28,12 @@ class TraceSpan(BaseModel):
     trace_type: TraceType = Field(
         description = "Kind of the trace that recorded the span."
     )
-    name: str = Field(
-        description = "Name of the step as given to start, for example invoke or tool."
+    start_message: str = Field(
+        description = "Message given to start, which says what the step does, for example Running the command: ls."
+    )
+    end_message: Optional[str] = Field(
+        description = "Message given to end, which says how the step went. None while it is running, when it failed or when end got no message.",
+        default = None
     )
     status: TraceSpanStatus = Field(
         description = "Whether the step is still running, has ended or has failed.",
