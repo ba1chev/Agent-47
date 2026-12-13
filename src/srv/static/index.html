@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentB47</title>
 <link rel="stylesheet" href="/static/index.css">
+<link rel="stylesheet" href="/static/graph.css">
 </head>
 <body>
 <header>
@@ -13,6 +14,7 @@
   <select id="model"></select>
   <button id="new" type="button">New chat</button>
   <button id="toggle" type="button">Trace</button>
+  <button id="graph-toggle" type="button">Graph</button>
 </header>
 <div id="layout">
   <section id="chat">
@@ -27,6 +29,34 @@
     <div id="spans"></div>
   </aside>
 </div>
+<section id="graph">
+  <div class="graph-bar">
+    <input id="graph-search" type="search" placeholder="Find a class, Enter to trace it" autocomplete="off">
+    <label class="graph-edge"><input id="graph-uses" type="checkbox"><i class="line uses"></i>All uses</label>
+    <div id="graph-families"></div>
+    <span id="graph-summary"></span>
+    <button id="graph-fit" type="button">Fit</button>
+  </div>
+  <div id="graph-stage">
+    <svg id="graph-canvas"></svg>
+    <div id="graph-nav" hidden>
+      <button id="graph-back" type="button">← Back</button>
+      <button id="graph-overview" type="button">Overview</button>
+      <span id="graph-title"></span>
+    </div>
+    <div class="graph-legend">
+      <span><b>●</b>class</span>
+      <span><b>■</b>pydantic model</span>
+      <span><b>○</b>abstract base</span>
+      <span><b>◆</b>enum</span>
+      <span><i class="line inherits"></i>inherits, base → subclass</span>
+      <span><i class="line uses"></i>uses, used → user</span>
+      <em>Hover to see links, click to trace, Esc to go back</em>
+    </div>
+    <aside id="graph-info" hidden></aside>
+  </div>
+</section>
 <script src="/static/index.js"></script>
+<script type="module" src="/static/graph.js"></script>
 </body>
 </html>
