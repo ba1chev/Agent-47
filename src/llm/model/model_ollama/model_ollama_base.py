@@ -28,6 +28,7 @@ class ModelOllamaBase(ModelBase[
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
+        self._trace.start("invoke", model = self.get_type(), messages = input, tools = tools, config = self._config)
         client = ChatOllama(
             model = self.get_type().value,
             temperature = self._config.temperature,
@@ -45,7 +46,7 @@ class ModelOllamaBase(ModelBase[
         start = perf_counter()
         response = client.invoke([self._to_ollama(message) for message in input])
         usage = response.usage_metadata or dict()
-        return MessageAI(
+        output = MessageAI(
             content = response.content if isinstance(response.content, str) else "",
             tool_calls = [MessageAIToolCall(id = call["id"] or "", name = call["name"], arguments = call["args"]) for call in response.tool_calls],
             thinking = response.additional_kwargs.get("reasoning_content"),
@@ -58,6 +59,8 @@ class ModelOllamaBase(ModelBase[
             ),
             raw = response
         )
+        self._trace.end("invoke", output = output)
+        return output
 
     @staticmethod
     def _to_ollama(message: MessageBase) -> BaseMessage:
