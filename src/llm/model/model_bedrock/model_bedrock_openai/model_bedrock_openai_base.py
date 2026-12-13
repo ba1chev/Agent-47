@@ -1,7 +1,7 @@
 from time import perf_counter
 from json import dumps, loads
 from openai import OpenAI, omit
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 from aws_bedrock_token_generator import provide_token
 
 from src.llm.tool.tool_base import ToolBase
@@ -21,13 +21,15 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
     It implements the whole call through the OpenAI SDK with the Responses API on the OpenAI compatible endpoint of Bedrock.
     System messages become the instructions, tools become function tools, and tool calls and results become function call items.
     A short lived Bedrock token is generated from the AWS credentials on every call, so no API key is stored.
+    The reply is always streamed, and every text delta goes to on_text before the final response is converted.
     Their settings differ from other vendors, for example reasoning effort instead of thinking effort."""
 
     def __init__(self, config: ModelConfig) -> None:
         super().__init__(config)
 
-    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
-        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config)
+    def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None,
+            on_text: Optional[Callable[[str], None]] = None) -> MessageAI:
+        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config, streaming = on_text is not None)
         client = OpenAI(
             api_key = provide_token(region = self._config.aws_region),
             base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
@@ -47,6 +49,9 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
             } for tool in tools] if tools else omit,
             input = [item for message in input if not isinstance(message, MessageSystem) for item in self._to_openai(message)]
         ) as stream:
+            for event in stream:
+                if on_text is not None and event.type == "response.output_text.delta":
+                    on_text(event.delta)
             response = stream.get_final_response()
         if response.status != "completed":
             raise RuntimeError(f"{self.get_type().value} did not complete the response: {response.status} {response.incomplete_details}")
