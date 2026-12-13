@@ -1,4 +1,8 @@
+from queue import Queue
+from typing import Iterator
+from threading import Thread
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 
 from src.llm.model.model_type import ModelType
 from src.llm.agent.agent_type import AgentType
@@ -44,7 +48,7 @@ def get_traces(conversation_id: str) -> list[TraceSpan]:
 
 
 @router.post("/chat")
-def chat(request: RequestChat) -> ResponseChat:
+def chat(request: RequestChat) -> StreamingResponse:
     if request.model not in MODELS:
         raise HTTPException(status_code = 400, detail = f"Unknown model: {request.model}")
     if request.agent not in [type.value for type in AgentType]:
@@ -54,8 +58,20 @@ def chat(request: RequestChat) -> ResponseChat:
             AgentType(request.agent), MessageSystem(content = SYSTEM_PROMPTS[AgentType(request.agent)]),
             ModelFactory().create(MODELS[request.model])
         )
+    events: Queue[ResponseChat | None] = Queue()
+    Thread(target = answer, args = (agents[request.conversation_id], request.message, events), daemon = True).start()
+    return StreamingResponse(stream(events), media_type = "application/x-ndjson")
+
+
+def answer(agent: AgentBase, message: str, events: Queue[ResponseChat | None]) -> None:
     try:
-        response = agents[request.conversation_id].invoke(MessageHuman(content = request.message))
-        return ResponseChat(reply = response.content)
+        response = agent.invoke(MessageHuman(content = message), lambda text: events.put(ResponseChat(type = "text", text = text)))
+        events.put(ResponseChat(type = "reply", text = response.content))
     except Exception as error:
-        raise HTTPException(status_code = 502, detail = f"{type(error).__name__}: {error}")
+        events.put(ResponseChat(type = "error", text = f"{type(error).__name__}: {error}"))
+    events.put(None)
+
+
+def stream(events: Queue[ResponseChat | None]) -> Iterator[str]:
+    while (event := events.get()) is not None:
+        yield event.model_dump_json() + "\n"
