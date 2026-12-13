@@ -15,8 +15,11 @@ class ContextOperationKeepLatest(ContextOperationBase):
         return ContextOperationType.KEEP_LATEST
 
     def apply(self, messages: list[MessageBase], failure: ContextFailureBase) -> list[MessageBase]:
+        self._trace.start(f"Keeping only the latest of the {len(failure.message_ids)} messages of the {failure.type.value} failure", failure = failure)
         ids = [message.id for message in messages if message.id in failure.message_ids]
-        return [message for message in messages if message.id not in ids[:-1]]
+        result = [message for message in messages if message.id not in ids[:-1]]
+        self._trace.end(f"Removed {len(messages) - len(result)} of {len(messages)} messages", removed = ids[:-1])
+        return result
 
     def clone(self) -> ContextOperationKeepLatest:
         return ContextOperationKeepLatest()
