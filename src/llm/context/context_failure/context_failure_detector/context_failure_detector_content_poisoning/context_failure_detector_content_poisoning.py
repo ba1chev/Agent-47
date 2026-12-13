@@ -17,13 +17,17 @@ class ContextFailureDetectorContentPoisoning(ContextFailureDetectorBase):
     Every reported AI message comes with the results of its tool calls, so removing them never leaves a result without its call."""
 
     def __init__(self, max_repeats: int = 1) -> None:
+        super().__init__()
         self._max_repeats: int = max_repeats
 
     def get_type(self) -> ContextFailureDetectorType:
         return ContextFailureDetectorType.CONTENT_POISONING
 
     def detect(self, messages: list[MessageBase]) -> list[ContextFailureBase]:
-        return self._detect_failed_tool_calls(messages) + self._detect_repeats(messages)
+        self._trace.start(f"Looking for failed tool calls and repeats in {len(messages)} messages", max_repeats = self._max_repeats)
+        failures = self._detect_failed_tool_calls(messages) + self._detect_repeats(messages)
+        self._trace.end(f"Found {len(failures)} poisoning failures", failures = failures)
+        return failures
 
     def clone(self) -> ContextFailureDetectorContentPoisoning:
         return ContextFailureDetectorContentPoisoning(self._max_repeats)
