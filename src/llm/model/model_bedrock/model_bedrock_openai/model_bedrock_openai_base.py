@@ -27,6 +27,7 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
+        self._trace.start("invoke", model = self.get_type(), messages = input, tools = tools, config = self._config)
         client = OpenAI(
             api_key = provide_token(region = self._config.aws_region),
             base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
@@ -50,7 +51,7 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
         if response.status != "completed":
             raise RuntimeError(f"{self.get_type().value} did not complete the response: {response.status} {response.incomplete_details}")
         cached = response.usage.input_tokens_details.cached_tokens if response.usage.input_tokens_details else 0
-        return MessageAI(
+        output = MessageAI(
             content = response.output_text,
             tool_calls = [MessageAIToolCall(id = item.call_id, name = item.name, arguments = loads(item.arguments)) for item in response.output if item.type == "function_call"],
             thinking = "".join(part.text for item in response.output if item.type == "reasoning" for part in item.summary) or None,
@@ -64,6 +65,8 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
             ),
             raw = response
         )
+        self._trace.end("invoke", output = output)
+        return output
 
     @staticmethod
     def _to_openai(message: MessageBase) -> list[dict[str, Any]]:
