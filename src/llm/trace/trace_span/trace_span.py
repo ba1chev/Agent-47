@@ -12,6 +12,7 @@ class TraceSpan(BaseModel):
     It keeps the message and the data given to start and to end, as plain data that can be sent to a user interface as JSON.
     Its parent is the step that was open when it started, even when that step belongs to the trace of another hierarchy.
     Following the parents turns the spans of all traces into one tree, for example a model call inside the turn of an agent.
+    It also knows which class and method of the sandbox started it and which of our functions called that method, so factories and managers show up as well.
     A span is stored as soon as it starts, so the steps that are still running can be shown before they end."""
 
     id: str = Field(
@@ -27,6 +28,18 @@ class TraceSpan(BaseModel):
     )
     trace_type: TraceType = Field(
         description = "Kind of the trace that recorded the span."
+    )
+    class_name: Optional[str] = Field(
+        description = "Class of the object whose method started the step, for example ModelOllamaQwen3_5_4B. None for a static method or a function.",
+        default = None
+    )
+    method: str = Field(
+        description = "Qualified name of the method that started the step, with the class that defines it, for example ModelOllamaBase.invoke.",
+        default = ""
+    )
+    callers: list[str] = Field(
+        description = "Our functions and methods that led to that method, the outermost first, for example chat, AgentCode.invoke.",
+        default_factory = list
     )
     start_message: str = Field(
         description = "Message given to start, which says what the step does, for example Running the command: ls."
