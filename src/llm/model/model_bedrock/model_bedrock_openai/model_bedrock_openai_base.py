@@ -27,7 +27,7 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
-        self._trace.start("invoke", model = self.get_type(), messages = input, tools = tools, config = self._config)
+        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config)
         client = OpenAI(
             api_key = provide_token(region = self._config.aws_region),
             base_url = f"https://bedrock-mantle.{self._config.aws_region}.api.aws/openai/v1"
@@ -65,7 +65,7 @@ class ModelBedrockOpenAIBase(ModelBedrockBase):
             ),
             raw = response
         )
-        self._trace.end("invoke", output = output)
+        self._trace.end(f"Replied in {output.usage.latency_ms} ms with {output.usage.output_tokens} output tokens", output = output)
         return output
 
     @staticmethod
