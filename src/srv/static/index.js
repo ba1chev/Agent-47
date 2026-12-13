@@ -61,7 +61,7 @@ function renderSpan(span, depth) {
   const element = node("div", "span");
   element.style.setProperty("--depth", depth);
   const row = node("div", "row");
-  row.append(node("span", `dot ${stopped ? "error" : span.status}`), node("span", "name", span.name), node("span", "summary", summary(span.input)), node("span", "time", stopped ? "stopped" : duration(span)));
+  row.append(node("span", `dot ${stopped ? "error" : span.status}`), node("span", `kind ${span.trace_type}`, span.trace_type), node("span", "name", span.name), node("span", "summary", summary(span.input)), node("span", "time", stopped ? "stopped" : duration(span)));
   row.addEventListener("click", () => {
     expanded.has(span.id) ? expanded.delete(span.id) : expanded.add(span.id);
     renderTrace();
