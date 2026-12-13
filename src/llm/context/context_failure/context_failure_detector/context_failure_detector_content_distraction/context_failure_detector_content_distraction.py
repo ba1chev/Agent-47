@@ -13,18 +13,23 @@ class ContextFailureDetectorContentDistraction(ContextFailureDetectorBase):
     It is the cheapest detector, because it needs no model and only looks at the length of the messages."""
 
     def __init__(self, max_tokens: int = 4800) -> None:
+        super().__init__()
         self._max_tokens: int = max_tokens
 
     def get_type(self) -> ContextFailureDetectorType:
         return ContextFailureDetectorType.CONTENT_DISTRACTION
 
     def detect(self, messages: list[MessageBase]) -> list[ContextFailureBase]:
+        self._trace.start(f"Counting the tokens of {len(messages)} messages against the limit of {self._max_tokens}")
         tokens = sum(len(message.content) // 4 for message in messages)
         if tokens <= self._max_tokens:
+            self._trace.end(f"No distraction, the context uses {tokens} tokens")
             return list()
-        return [ContextFailureContentDistraction(
+        failures = [ContextFailureContentDistraction(
             description = f"The context uses {tokens} tokens, more than the limit of {self._max_tokens}."
         )]
+        self._trace.end(f"Found a distraction, the context uses {tokens} tokens", failures = failures)
+        return failures
 
     def clone(self) -> ContextFailureDetectorContentDistraction:
         return ContextFailureDetectorContentDistraction(self._max_tokens)
