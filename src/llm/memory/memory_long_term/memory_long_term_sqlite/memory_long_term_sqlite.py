@@ -14,20 +14,28 @@ class MemoryLongTermSQLite(MemoryLongTermBase):
     A clone opens its own connection to the same database file, so both see the same messages."""
 
     def __init__(self, database_path: str = "memory.sqlite") -> None:
+        super().__init__()
+        self._trace.start(f"Opening the database {database_path}")
         self._database_path: str = database_path
         self._connection: Connection = connect(database_path)
         self._connection.execute("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+        self._trace.end("The database is open and has the messages table")
 
     def add(self, message: MessageBase) -> None:
+        self._trace.start(f"Saving the {message.type.value} message {message.id}", message = message)
         with self._connection:
             self._connection.execute(
                 "INSERT INTO messages (id, data) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data",
                 (message.id, message.model_dump_json())
             )
+        self._trace.end(f"The message is saved in {self._database_path}")
 
     def get_messages(self) -> list[MessageBase]:
+        self._trace.start(f"Loading every message from {self._database_path}")
         rows = self._connection.execute("SELECT data FROM messages ORDER BY rowid").fetchall()
-        return [MessageFactory().create(loads(row[0])) for row in rows]
+        messages = [MessageFactory().create(loads(row[0])) for row in rows]
+        self._trace.end(f"Loaded {len(messages)} messages")
+        return messages
 
     def clone(self) -> MemoryLongTermSQLite:
         return MemoryLongTermSQLite(self._database_path)
