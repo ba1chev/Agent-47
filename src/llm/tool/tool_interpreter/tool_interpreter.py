@@ -18,6 +18,7 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
     The container is removed when stop is called or when the tool is garbage collected, and a clone always gets its own container."""
 
     def __init__(self, config: Optional[ToolInterpreterConfig] = None) -> None:
+        super().__init__()
         self._config: ToolInterpreterConfig = config or ToolInterpreterConfig()
         self._container: Optional[str] = None
         self._finalizer: Optional[finalize] = None
@@ -38,16 +39,19 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
         return ToolInterpreterInput
 
     def execute(self, input: ToolInterpreterInput) -> ToolInterpreterOutput:
+        self._trace.start("execute", input = input, config = self._config)
         result = run(
             ["docker", "exec", self._get_container(), "timeout", "-s", "KILL", str(self._config.timeout_seconds), "sh", "-c", input.command],
             capture_output = True, text = True, errors = "replace", timeout = self._config.timeout_seconds + 10
         )
-        return ToolInterpreterOutput(
+        output = ToolInterpreterOutput(
             stdout = result.stdout[-self._config.max_output_chars:],
             stderr = result.stderr[-self._config.max_output_chars:],
             exit_code = result.returncode,
             timed_out = result.returncode == 137
         )
+        self._trace.end("execute", output = output)
+        return output
 
     def stop(self) -> None:
         if self._finalizer is not None:
@@ -62,6 +66,7 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
         if self._container is not None:
             return self._container
         name = f"agentb47-interpreter-{uuid4().hex[:12]}"
+        self._trace.start("sandbox", name = name, image = self._config.image)
         result = run([
             "docker", "run", "--detach", "--rm", "--name", name,
             "--network", "bridge" if self._config.network else "none",
@@ -76,4 +81,5 @@ class ToolInterpreter(ToolBase[ToolInterpreterInput, ToolInterpreterOutput]):
             raise RuntimeError(f"The sandbox could not be started: {result.stderr.strip()}")
         self._container = name
         self._finalizer = finalize(self, run, ["docker", "rm", "--force", name], stdout = DEVNULL, stderr = DEVNULL)
+        self._trace.end("sandbox")
         return name
