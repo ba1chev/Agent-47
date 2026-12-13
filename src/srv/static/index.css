@@ -121,6 +121,95 @@ main {
   align-self: flex-start;
   background: var(--ai);
   border: 1px solid var(--line);
+  white-space: normal;
+}
+
+.pending::after {
+  content: "● ● ●";
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  animation: pulse 1s infinite;
+}
+
+/* Formatted replies */
+
+.ai > * {
+  margin-bottom: 10px;
+}
+
+.ai > :last-child {
+  margin-bottom: 0;
+}
+
+.ai h1, .ai h2, .ai h3, .ai h4, .ai h5, .ai h6 {
+  margin-top: 14px;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.ai h1, .ai h2 {
+  font-size: 1.15em;
+}
+
+.ai > :first-child {
+  margin-top: 0;
+}
+
+.ai ul, .ai ol {
+  padding-left: 22px;
+}
+
+.ai li + li {
+  margin-top: 4px;
+}
+
+.ai a {
+  color: var(--accent);
+}
+
+.ai code {
+  padding: 1px 5px;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--line);
+  border-radius: 5px;
+}
+
+.ai pre {
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.ai pre code {
+  padding: 0;
+  background: none;
+  white-space: pre;
+}
+
+.ai blockquote {
+  padding-left: 12px;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+}
+
+.ai hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ai table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.ai th, .ai td {
+  padding: 4px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
 }
 
 .error {
