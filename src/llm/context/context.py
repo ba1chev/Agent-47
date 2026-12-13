@@ -18,7 +18,7 @@ class Context:
     New messages, including tool results, are added to the history through update.
     apply_policies lets the detectors from the config look for failures and the policies clean up the history.
     The fixed parts are never touched by the policies, so the model always keeps its instructions.
-    Its trace records every update and every run of the policies, and get_traces adds the traces of the detectors and operations from its config."""
+    Its trace records every update and every run of the policies, and get_traces adds the traces of its messages and of the detectors and operations from its config."""
 
     def __init__(self, system_prompt: MessageSystem,
             project_instructions: Optional[list[MessageSystem]] = None,
@@ -39,6 +39,7 @@ class Context:
         values = dict(self._config).values()
         return [
             self._trace,
+            *[message.get_trace() for message in self.get_messages()],
             *[value.get_trace() for value in values if isinstance(value, ContextFailureDetectorBase)],
             *[operation.get_trace() for value in values if isinstance(value, ContextFailurePolicyBase) for operation in value.operations]
         ]
