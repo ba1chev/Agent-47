@@ -2,7 +2,7 @@ from boto3 import Session
 from time import perf_counter
 from typing import Any, Optional
 from anthropic.types import Message
-from anthropic import AnthropicBedrockMantle, omit
+from anthropic import AnthropicBedrock, omit
 
 from src.llm.tool.tool_base import ToolBase
 from src.llm.model.model_config import ModelConfig
@@ -27,7 +27,7 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
-        client = AnthropicBedrockMantle(
+        client = AnthropicBedrock(
             aws_region = self._config.aws_region or Session().region_name
         )
         system = "\n\n".join(message.content for message in input if isinstance(message, MessageSystem))
