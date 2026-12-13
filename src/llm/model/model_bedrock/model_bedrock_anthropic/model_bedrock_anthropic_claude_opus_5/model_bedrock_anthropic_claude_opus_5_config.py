@@ -38,7 +38,7 @@ class ModelBedrockAnthropicClaudeOpus5Config(ModelConfig):
     aws_region: Optional[str] = Field(
         description = (
             "AWS region whose Bedrock endpoint receives the requests, for example eu-central-1. "
-            "None takes the region configured with aws configure."
+            "None takes the region configured with aws configure. It must be an EU region, because the model is called through its EU inference profile."
         ),
         default = None
     )
