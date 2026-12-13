@@ -2,8 +2,11 @@ from abc import ABC, abstractmethod
 from typing import Generic, TypeVar, Optional
 
 from src.llm.tool.tool_base import ToolBase
+from src.llm.trace.trace_type import TraceType
 from src.llm.model.model_type import ModelType
 from src.llm.model.model_config import ModelConfig
+from src.llm.trace.trace_model.trace_model import TraceModel
+from src.llm.trace.trace_factory.trace_factory import TraceFactory
 
 TModelInput = TypeVar("TModelInput")
 TModelOutput = TypeVar("TModelOutput")
@@ -16,10 +19,15 @@ class ModelBase(ABC, Generic[
     Agents depend on this interface, so a provider can be swapped without changing agent logic.
     Input and output types are generic, so chat models take a conversation while embedding models take plain text.
     The tools passed to invoke are offered to the model, and models that cannot call tools ignore them.
+    Every model has its own trace, which records each call and is returned by get_trace.
     Subclasses say which model they are through get_type and implement invoke and clone."""
 
     def __init__(self, config: ModelConfig) -> None:
         self._config: ModelConfig = config
+        self._trace: TraceModel = TraceFactory().create(TraceType.TRACE_MODEL)
+
+    def get_trace(self) -> TraceModel:
+        return self._trace
 
     @abstractmethod
     def get_type(self) -> ModelType:
