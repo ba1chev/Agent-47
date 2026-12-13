@@ -27,7 +27,7 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
         super().__init__(config)
 
     def invoke(self, input: list[MessageBase], tools: Optional[list[ToolBase]] = None) -> MessageAI:
-        self._trace.start("invoke", model = self.get_type(), messages = input, tools = tools, config = self._config)
+        self._trace.start(f"Sending {len(input)} messages to {self.get_type().value}", model = self.get_type(), messages = input, tools = tools, config = self._config)
         client = AnthropicBedrock(
             aws_region = self._config.aws_region or Session().region_name
         )
@@ -64,7 +64,7 @@ class ModelBedrockAnthropicBase(ModelBedrockBase):
             ),
             raw = response
         )
-        self._trace.end("invoke", output = output)
+        self._trace.end(f"Replied in {output.usage.latency_ms} ms with {output.usage.output_tokens} output tokens", output = output)
         return output
 
     @staticmethod
