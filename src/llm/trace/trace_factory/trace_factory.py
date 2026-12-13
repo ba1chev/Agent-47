@@ -4,6 +4,7 @@ from src.llm.trace.trace_tool.trace_tool import TraceTool
 from src.llm.trace.trace_agent.trace_agent import TraceAgent
 from src.llm.trace.trace_model.trace_model import TraceModel
 from src.llm.trace.trace_memory.trace_memory import TraceMemory
+from src.llm.trace.trace_message.trace_message import TraceMessage
 from src.llm.trace.trace_context.trace_context import TraceContext
 from src.llm.trace.trace_factory.trace_factory_base import TraceFactoryBase
 
@@ -27,5 +28,7 @@ class TraceFactory(TraceFactoryBase):
                 return TraceContext()
             case TraceType.TRACE_MEMORY:
                 return TraceMemory()
+            case TraceType.TRACE_MESSAGE:
+                return TraceMessage()
             case _:
                 raise ValueError(f"Unsupported trace type: {type}")
