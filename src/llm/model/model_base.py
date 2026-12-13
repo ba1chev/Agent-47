@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, Optional
+from typing import Callable, Generic, TypeVar, Optional
 
 from src.llm.tool.tool_base import ToolBase
 from src.llm.trace.trace_type import TraceType
@@ -18,7 +18,7 @@ class ModelBase(ABC, Generic[
     """Common interface for every language model provider, which hides the details of a specific SDK behind a single invoke method.
     Agents depend on this interface, so a provider can be swapped without changing agent logic.
     Input and output types are generic, so chat models take a conversation while embedding models take plain text.
-    The tools passed to invoke are offered to the model, and models that cannot call tools ignore them.
+    The tools passed to invoke are offered to the model and on_text receives every piece of text as it arrives, while models that cannot call tools or stream ignore them.
     Every model has its own trace, which records its creation and each call and is returned by get_trace.
     Subclasses say which model they are through get_type and implement invoke and clone."""
 
@@ -36,7 +36,8 @@ class ModelBase(ABC, Generic[
         raise NotImplementedError("Must be implemented")
 
     @abstractmethod
-    def invoke(self, input: TModelInput, tools: Optional[list[ToolBase]] = None) -> TModelOutput:
+    def invoke(self, input: TModelInput, tools: Optional[list[ToolBase]] = None,
+            on_text: Optional[Callable[[str], None]] = None) -> TModelOutput:
         raise NotImplementedError("Must be implemented")
 
     @abstractmethod
