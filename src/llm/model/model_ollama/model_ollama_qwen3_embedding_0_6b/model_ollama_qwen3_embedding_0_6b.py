@@ -21,13 +21,13 @@ class ModelOllamaQwen3Embedding0_6B(ModelBase[str, list[float]]):
         return ModelTypeOllama.MODEL_QWEN_3_EMBEDDING_0_6B
 
     def invoke(self, input: str, tools: Optional[list[ToolBase]] = None) -> list[float]:
-        self._trace.start("invoke", model = self.get_type(), text = input, config = self._config)
+        self._trace.start(f"Embedding {len(input)} characters with {self.get_type().value}", model = self.get_type(), text = input, config = self._config)
         output = OllamaEmbeddings(
             model = self.get_type().value,
             num_ctx = self._config.max_input_tokens,
             dimensions = self._config.dimensions
         ).embed_query(input)
-        self._trace.end("invoke", dimensions = len(output))
+        self._trace.end(f"Embedded the text into {len(output)} dimensions")
         return output
 
     def clone(self) -> ModelOllamaQwen3Embedding0_6B:
