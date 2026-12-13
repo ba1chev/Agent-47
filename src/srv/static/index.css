@@ -36,7 +36,7 @@ body.trace-hidden #trace { display: none; }
 .dot.running { background: var(--accent); animation: pulse 1s infinite; }
 .kind { padding: 0 5px; font-size: 10px; line-height: 15px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; }
 .kind.model { color: var(--accent); border-color: var(--accent); }
-.name { font-weight: 600; }
+.name { max-width: 65%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .time { color: var(--muted); }
 .span-error { padding: 0 16px 4px 31px; color: var(--err); white-space: pre-wrap; word-break: break-word; }
